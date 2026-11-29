@@ -26,8 +26,6 @@
 #define C_FLAME_HI RGB565(255, 226, 96)
 #define C_PLAYER RGB565(238, 238, 238)
 #define C_PLAYER_VISOR RGB565(44, 120, 240)
-#define C_ENEMY RGB565(226, 62, 62)
-#define C_ENEMY_EYE RGB565(255, 240, 240)
 
 static const uint16_t TITLE_COLORS[] = {
     RGB565(255, 140, 0), RGB565(255, 196, 0),
@@ -60,14 +58,9 @@ static void draw_hud(Framebuffer *fb) {
     for (int i = 0; i < g->max_bombs; i++)
         if (g->bombs[i].fuse > 0)
             n_bombs++;
-    int n_enemies = 0;
-    for (int i = 0; i < g->n_enemies; i++)
-        n_enemies += g->enemies[i].alive;
 
     snprintf(buf, sizeof buf, "BOMBS %d", n_bombs);
     fb_text(fb, 8, 36, buf, C_TEXT_DIM, 1);
-    snprintf(buf, sizeof buf, "ENEMIES %d", n_enemies);
-    fb_text(fb, 120, 36, buf, C_TEXT_DIM, 1);
 }
 
 /* ---- playfield ---------------------------------------------------------------- */
@@ -130,20 +123,6 @@ static void draw_bombs(Framebuffer *fb, int oy) {
     }
 }
 
-static void draw_enemies(Framebuffer *fb, int oy) {
-    const Game *g = game_state();
-    for (int i = 0; i < g->n_enemies; i++) {
-        const Enemy *e = &g->enemies[i];
-        if (!e->alive)
-            continue;
-        int cx = (int)e->x;
-        int cy = oy + (int)e->y;
-        fb_disc(fb, cx, cy, 6, C_ENEMY);
-        fb_rect(fb, cx - 4, cy - 3, 3, 3, C_ENEMY_EYE);
-        fb_rect(fb, cx + 1, cy - 3, 3, 3, C_ENEMY_EYE);
-    }
-}
-
 static void draw_player(Framebuffer *fb, int oy) {
     const Game *g = game_state();
     if (!g->pl.alive)
@@ -202,7 +181,6 @@ void game_render(Framebuffer *fb) {
     draw_tiles(fb, HUD_H);
     draw_flames(fb, HUD_H);
     draw_bombs(fb, HUD_H);
-    draw_enemies(fb, HUD_H);
     draw_player(fb, HUD_H);
 
     if (g->state == ST_WIN || g->state == ST_LOSE)

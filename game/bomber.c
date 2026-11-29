@@ -10,11 +10,10 @@
 
 /* ---- tuning ------------------------------------------------------------ */
 #define PLAYER_SPEED 1.4f
-#define ENEMY_SPEED 0.55f
 #define BOMB_FUSE (2 * GAME_TICK_HZ) /* 2 s */
 #define FLAME_TICKS 24               /* 0.4 s */
 #define BOMB_RADIUS 2
-#define HITBOX 6.0f                  /* player/enemy half-size in px */
+#define HITBOX 6.0f                  /* player half-size in px */
 #define GAME_SECONDS 180
 #define SOFT_CHANCE 38               /* % of free cells that are destructible */
 
@@ -187,94 +186,12 @@ static void player_update(const Input *in) {
         return;
     }
 
-    /* touched by an enemy? */
-    for (int i = 0; i < g.n_enemies; i++) {
-        Enemy *e = &g.enemies[i];
-        if (e->alive && fabsf(e->x - p->x) < 9.0f && fabsf(e->y - p->y) < 9.0f) {
-            player_die();
-            return;
-        }
-    }
-
     /* reached the exit? */
     if (g.tiles[ty][tx] == T_EXIT && fabsf(p->x - (tx * TILE + 8)) < 4.0f &&
         fabsf(p->y - (ty * TILE + 8)) < 4.0f) {
         g.score += 500;
         g.state = ST_WIN;
     }
-}
-
-/* ---- enemies -------------------------------------------------------------- */
-/* Move toward a waypoint (cell center); returns 1 when arrived. */
-static int step_toward(float *x, float *y, float gx, float gy) {
-    float dx = gx - *x, dy = gy - *y;
-    float d = sqrtf(dx * dx + dy * dy);
-    if (d <= ENEMY_SPEED) {
-        *x = gx;
-        *y = gy;
-        return 1;
-    }
-    *x += dx / d * ENEMY_SPEED;
-    *y += dy / d * ENEMY_SPEED;
-    return 0;
-}
-
-static int cell_walkable(int tx, int ty) {
-    if (tx < 0 || ty < 0 || tx >= COLS || ty >= ROWS)
-        return 0;
-    if (tile_solid(g.tiles[ty][tx]))
-        return 0;
-    if (bomb_at(tx, ty) >= 0)
-        return 0;
-    return 1;
-}
-
-static void enemy_update(Enemy *e) {
-    if (!e->alive)
-        return;
-
-    if (g.flames[e->ty][e->tx] > 0) {
-        e->alive = 0;
-        g.score += 50;
-        return;
-    }
-
-    float gx = e->ttx * TILE + 8.0f;
-    float gy = e->tty * TILE + 8.0f;
-    if (!step_toward(&e->x, &e->y, gx, gy))
-        return;
-
-    /* arrived at the target cell center: pick the next one */
-    e->tx = e->ttx;
-    e->ty = e->tty;
-
-    static const int DX[4] = {1, -1, 0, 0};
-    static const int DY[4] = {0, 0, 1, -1};
-    int cand[4], n = 0;
-    for (int d = 0; d < 4; d++)
-        if (cell_walkable(e->tx + DX[d], e->ty + DY[d]))
-            cand[n++] = d;
-    if (n == 0)
-        return;
-
-    /* keep the current direction with 65% chance when possible */
-    int pick = cand[rnd_range(0, n - 1)];
-    for (int i = 0; i < n; i++)
-        if (DX[cand[i]] == e->dx && DY[cand[i]] == e->dy) {
-            if (rnd_range(0, 99) < 65)
-                pick = cand[i];
-            break;
-        }
-
-    e->dx = DX[pick];
-    e->dy = DY[pick];
-    e->ttx = e->tx + e->dx;
-    e->tty = e->ty + e->dy;
-}
-
-static void enemies_update(void) {
-    for (int i = 0; i < g.n_enemies; i++)
-        enemy_update(&g.enemies[i]);
 }
 
 /* ---- board ---------------------------------------------------------------- */
@@ -310,32 +227,6 @@ static void gen_board(void) {
     g.pl = (Player){1 * TILE + 8, 1 * TILE + 8, 1, 0, 0, 0};
 
     g.max_bombs = 1;
-    g.n_enemies = 2;
-    for (int i = 0; i < g.n_enemies; i++) {
-        Enemy *e = &g.enemies[i];
-        int tx = 0, ty = 0, ok = 0;
-        for (int tries = 0; tries < 1000 && !ok; tries++) {
-            tx = rnd_range(1, COLS - 2);
-            ty = rnd_range(ROWS / 2, ROWS - 2);
-            ok = g.tiles[ty][tx] == T_EMPTY;
-        }
-        if (!ok) {
-            /* fallback: linear scan for any free cell in the bottom half */
-            for (int y = ROWS / 2; y < ROWS - 1 && !ok; y++)
-                for (int x = 1; x < COLS - 1 && !ok; x++)
-                    if (g.tiles[y][x] == T_EMPTY) {
-                        tx = x;
-                        ty = y;
-                        ok = 1;
-                    }
-        }
-        e->x = tx * TILE + 8;
-        e->y = ty * TILE + 8;
-        e->tx = e->ttx = tx;
-        e->ty = e->tty = ty;
-        e->dx = e->dy = 0;
-        e->alive = 1;
-    }
 
     g.time_left = GAME_SECONDS * GAME_TICK_HZ;
     g.score = 0;
@@ -363,7 +254,6 @@ void game_update(const Input *in) {
         player_update(in);
         bombs_update();
         flames_update();
-        enemies_update();
         if (g.state == ST_PLAY && --g.time_left <= 0)
             player_die();
         break;

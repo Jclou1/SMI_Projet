@@ -16,7 +16,6 @@
 #define GAME_H (HUD_H + ROWS * TILE)   /* 320  */
 
 #define MAX_BOMBS 4
-#define MAX_ENEMIES 4
 
 typedef enum { T_EMPTY, T_HARD, T_SOFT, T_EXIT } Tile;
 typedef enum { ST_MENU, ST_PLAY, ST_WIN, ST_LOSE } GameState;
@@ -25,14 +24,6 @@ typedef struct {
     int tx, ty;  /* grid cell */
     int fuse;    /* ticks left; <= 0 means the slot is free */
 } Bomb;
-
-typedef struct {
-    float x, y;     /* pixel center inside the playfield */
-    int tx, ty;     /* cell the enemy is in / leaving */
-    int ttx, tty;   /* cell the enemy walks toward */
-    int dx, dy;     /* walking direction */
-    int alive;
-} Enemy;
 
 typedef struct {
     float x, y;   /* pixel center inside the playfield */
@@ -50,8 +41,6 @@ typedef struct {
     Bomb bombs[MAX_BOMBS];
     int max_bombs;
     Player pl;
-    Enemy enemies[MAX_ENEMIES];
-    int n_enemies;
 
     int exit_tx, exit_ty; /* cell hiding the exit door */
     int time_left;        /* ticks */
