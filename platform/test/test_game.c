@@ -51,9 +51,10 @@ int main(void) {
     game_update(&in);
     memset(&in, 0, sizeof in);
     int placed = 0;
-    for (int i = 0; i < MAX_BOMBS; i++)
-        if (game_state()->bombs[i].fuse > 0)
-            placed++;
+    for (int y = 0; y < ROWS; y++)
+        for (int x = 0; x < COLS; x++)
+            if (game_state()->bombs[y][x] > 0)
+                placed++;
     assert(placed == 1);
 
     for (int i = 0; i < FUSE + 10; i++)

@@ -18,6 +18,7 @@
 
 _Static_assert(COLS * TILE == FRAME_W && ROWS * TILE + HUD_H == FRAME_H,
                "board geometry must match the shared framebuffer size");
+_Static_assert(BOMB_FUSE <= UINT8_MAX, "fuse must fit the per-cell bomb byte");
 
 static Game g;
 
@@ -37,21 +38,6 @@ static int rnd_range(int lo, int hi) {
 
 /* ---- helpers ------------------------------------------------------------ */
 static int tile_solid(Tile t) { return t == T_HARD || t == T_SOFT; }
-
-static int bomb_at(int tx, int ty) {
-    for (int i = 0; i < MAX_BOMBS; i++)
-        if (g.bombs[i].fuse > 0 && g.bombs[i].tx == tx && g.bombs[i].ty == ty)
-            return i;
-    return -1;
-}
-
-static int active_bombs(void) {
-    int n = 0;
-    for (int i = 0; i < MAX_BOMBS; i++)
-        if (g.bombs[i].fuse > 0)
-            n++;
-    return n;
-}
 
 /* Is a circular body centered at (x, y) overlapping anything solid? */
 static int pos_solid(float x, float y) {
@@ -73,15 +59,15 @@ static void destroy_soft(int tx, int ty) {
     g.tiles[ty][tx] = (tx == g.exit_tx && ty == g.exit_ty) ? T_EXIT : T_EMPTY;
 }
 
-static void explode(Bomb *b) {
+static void explode(int bx, int by) {
     static const int DX[4] = {1, -1, 0, 0};
     static const int DY[4] = {0, 0, 1, -1};
 
-    g.flames[b->ty][b->tx] = FLAME_TICKS;
+    g.flames[by][bx] = FLAME_TICKS;
     for (int d = 0; d < 4; d++) {
         for (int r = 1; r <= BOMB_RADIUS; r++) {
-            int tx = b->tx + DX[d] * r;
-            int ty = b->ty + DY[d] * r;
+            int tx = bx + DX[d] * r;
+            int ty = by + DY[d] * r;
             if (tx < 0 || ty < 0 || tx >= COLS || ty >= ROWS)
                 break;
             Tile t = g.tiles[ty][tx];
@@ -92,22 +78,19 @@ static void explode(Bomb *b) {
                 destroy_soft(tx, ty);
                 break;
             }
-            if (t == T_EMPTY) {
-                int bi = bomb_at(tx, ty);
-                if (bi >= 0) {
-                    g.bombs[bi].fuse = 1; /* chain reaction */
-                    break;
-                }
+            if (t == T_EMPTY && g.bombs[ty][tx] > 0) {
+                g.bombs[ty][tx] = 1; /* chain reaction */
+                break;
             }
         }
     }
-    b->fuse = 0;
 }
 
 static void bombs_update(void) {
-    for (int i = 0; i < MAX_BOMBS; i++)
-        if (g.bombs[i].fuse > 0 && --g.bombs[i].fuse == 0)
-            explode(&g.bombs[i]);
+    for (int y = 0; y < ROWS; y++)
+        for (int x = 0; x < COLS; x++)
+            if (g.bombs[y][x] > 0 && --g.bombs[y][x] == 0)
+                explode(x, y);
 }
 
 static void flames_update(void) {
@@ -127,16 +110,9 @@ static void try_place_bomb(void) {
     Player *p = &g.pl;
     int tx = (int)p->x / TILE;
     int ty = (int)p->y / TILE;
-    if (active_bombs() >= g.max_bombs)
+    if (g.tiles[ty][tx] != T_EMPTY || g.bombs[ty][tx] > 0)
         return;
-    if (g.tiles[ty][tx] != T_EMPTY || bomb_at(tx, ty) >= 0)
-        return;
-    for (int i = 0; i < MAX_BOMBS; i++) {
-        if (g.bombs[i].fuse <= 0) {
-            g.bombs[i] = (Bomb){tx, ty, BOMB_FUSE};
-            return;
-        }
-    }
+    g.bombs[ty][tx] = BOMB_FUSE;
 }
 
 static void player_update(const Input *in) {
@@ -211,8 +187,6 @@ static void gen_board(void) {
     g.tiles[g.exit_ty][g.exit_tx] = T_SOFT;
 
     g.pl = (Player){1 * TILE + 8, 1 * TILE + 8, 1};
-
-    g.max_bombs = 1;
 }
 
 /* ---- entry points ---------------------------------------------------------- */

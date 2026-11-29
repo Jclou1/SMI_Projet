@@ -40,19 +40,8 @@ static void text_centered(Framebuffer *fb, int cy, const char *s,
 
 /* ---- HUD -------------------------------------------------------------------- */
 static void draw_hud(Framebuffer *fb) {
-    const Game *g = game_state();
-    char buf[32];
-
     fb_rect(fb, 0, 0, fb->w, HUD_H, C_HUD_BG);
     fb_hline(fb, 0, HUD_H - 1, fb->w, C_HARD_DARK);
-
-    int n_bombs = 0;
-    for (int i = 0; i < g->max_bombs; i++)
-        if (g->bombs[i].fuse > 0)
-            n_bombs++;
-
-    snprintf(buf, sizeof buf, "BOMBS %d", n_bombs);
-    fb_text(fb, 8, 20, buf, C_TEXT_DIM, 1);
 }
 
 /* ---- playfield ---------------------------------------------------------------- */
@@ -101,18 +90,19 @@ static void draw_flames(Framebuffer *fb, int oy) {
 
 static void draw_bombs(Framebuffer *fb, int oy) {
     const Game *g = game_state();
-    for (int i = 0; i < MAX_BOMBS; i++) {
-        if (g->bombs[i].fuse <= 0)
-            continue;
-        int cx = g->bombs[i].tx * TILE + TILE / 2;
-        int cy = oy + g->bombs[i].ty * TILE + TILE / 2;
-        uint16_t body = C_BOMB;
-        if (g->bombs[i].fuse < GAME_TICK_HZ / 2 && (g->anim >> 2) & 1)
-            body = C_FLAME; /* blink when about to blow */
-        fb_disc(fb, cx, cy, 6, body);
-        fb_rect(fb, cx - 2, cy - 4, 2, 2, C_BOMB_HI);
-        fb_vline(fb, cx + 2, cy - 8, 3, C_SOFT_DARK); /* fuse */
-    }
+    for (int y = 0; y < ROWS; y++)
+        for (int x = 0; x < COLS; x++) {
+            if (g->bombs[y][x] <= 0)
+                continue;
+            int cx = x * TILE + TILE / 2;
+            int cy = oy + y * TILE + TILE / 2;
+            uint16_t body = C_BOMB;
+            if (g->bombs[y][x] < GAME_TICK_HZ / 2 && (g->anim >> 2) & 1)
+                body = C_FLAME; /* blink when about to blow */
+            fb_disc(fb, cx, cy, 6, body);
+            fb_rect(fb, cx - 2, cy - 4, 2, 2, C_BOMB_HI);
+            fb_vline(fb, cx + 2, cy - 8, 3, C_SOFT_DARK); /* fuse */
+        }
 }
 
 static void draw_player(Framebuffer *fb, int oy) {
