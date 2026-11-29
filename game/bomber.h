@@ -20,8 +20,8 @@
 
 #define START_LIVES 3
 
-typedef enum { T_EMPTY, T_HARD, T_SOFT, T_EXIT } Tile;
-typedef enum { ST_MENU, ST_PLAY, ST_WIN, ST_LOSE } GameState;
+typedef enum { T_EMPTY, T_HARD, T_SOFT } Tile;
+typedef enum { ST_MENU, ST_PLAY, ST_LOSE } GameState;
 
 typedef struct {
     float x, y;   /* pixel center inside the playfield */
@@ -38,7 +38,6 @@ typedef struct {
     Player pl;
     int lives; /* tries left, including the current one */
 
-    int exit_tx, exit_ty; /* cell hiding the exit door */
     int anim;             /* free-running tick counter for animations */
 } Game;
 

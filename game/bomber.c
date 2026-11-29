@@ -3,7 +3,6 @@
  */
 #include "bomber.h"
 
-#include <math.h>
 #include <string.h>
 
 #include "game_api.h"
@@ -61,10 +60,6 @@ static int pos_solid(float x, float y) {
 }
 
 /* ---- bombs and flames ---------------------------------------------------- */
-static void destroy_soft(int tx, int ty) {
-    g.tiles[ty][tx] = (tx == g.exit_tx && ty == g.exit_ty) ? T_EXIT : T_EMPTY;
-}
-
 static void explode(int bx, int by) {
     static const int DX[4] = {1, -1, 0, 0};
     static const int DY[4] = {0, 0, 1, -1};
@@ -81,7 +76,7 @@ static void explode(int bx, int by) {
                 break;
             g.flames[ty][tx] = FLAME_TICKS;
             if (t == T_SOFT) {
-                destroy_soft(tx, ty);
+                g.tiles[ty][tx] = T_EMPTY;
                 break;
             }
             if (t == T_EMPTY && g.bombs[ty][tx] > 0) {
@@ -162,12 +157,6 @@ static void player_update(const Input *in) {
         player_die();
         return;
     }
-
-    /* reached the exit? */
-    if (g.tiles[ty][tx] == T_EXIT && fabsf(p->x - (tx * TILE + 8)) < 4.0f &&
-        fabsf(p->y - (ty * TILE + 8)) < 4.0f) {
-        g.state = ST_WIN;
-    }
 }
 
 /* ---- board ---------------------------------------------------------------- */
@@ -197,11 +186,6 @@ static void gen_board(void) {
                 g.tiles[y][x] = T_SOFT;
         }
 
-    /* the exit is always buried under a soft block far from spawn */
-    g.exit_tx = COLS - 2;
-    g.exit_ty = ROWS - 2;
-    g.tiles[g.exit_ty][g.exit_tx] = T_SOFT;
-
     g.pl = (Player){SPAWN_TX * TILE + 8, SPAWN_TY * TILE + 8, 1};
     g.lives = START_LIVES;
 }
@@ -230,7 +214,6 @@ void game_update(const Input *in) {
         flames_update();
         break;
 
-    case ST_WIN:
     case ST_LOSE:
         if (in->pressed[BTN_A] || in->pressed[BTN_START])
             g.state = ST_MENU;

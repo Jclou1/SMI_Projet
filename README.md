@@ -5,7 +5,7 @@ One C game codebase, two targets:
 - **STM32F429I-DISC1** — 240x320 LCD (LTDC + SDRAM framebuffer), FreeRTOS task, built with the ARM toolchain and flashed with OpenOCD.
 - **PC (Linux)** — SDL2 window with keyboard input, built with gcc.
 
-The game currently included is **Bomber**: drop bombs, blow up soft blocks, find the hidden exit, avoid the red walkers. It exists to prove the structure works end to end — replace it with your own game inside `game/`.
+The game currently included is **Bomber**: drop bombs, blow up soft blocks and avoid getting burned. It exists to prove the structure works end to end — replace it with your own game inside `game/`.
 
 ## Architecture
 

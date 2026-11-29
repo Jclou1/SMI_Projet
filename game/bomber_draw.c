@@ -18,8 +18,6 @@
 #define C_HARD_DARK RGB565(62, 64, 74)
 #define C_SOFT RGB565(186, 126, 58)
 #define C_SOFT_DARK RGB565(128, 78, 32)
-#define C_EXIT RGB565(0, 190, 96)
-#define C_EXIT_DARK RGB565(0, 70, 40)
 #define C_BOMB RGB565(36, 36, 44)
 #define C_BOMB_HI RGB565(90, 90, 104)
 #define C_FLAME RGB565(255, 132, 0)
@@ -84,10 +82,6 @@ static void draw_tiles(Framebuffer *fb, int oy) {
                 fb_rect(fb, px + 6, py + 6, 3, 3, C_SOFT_DARK);
                 fb_rect(fb, px + 10, py + 10, 2, 2, C_SOFT_DARK);
                 break;
-            case T_EXIT:
-                fb_rect(fb, px + 2, py + 2, TILE - 4, TILE - 4, C_EXIT);
-                fb_rect_outline(fb, px + 2, py + 2, TILE - 4, TILE - 4, C_EXIT_DARK);
-                break;
             default:
                 break; /* empty floor already drawn as background */
             }
@@ -137,7 +131,7 @@ static void draw_player(Framebuffer *fb, int oy) {
 /* ---- overlays ------------------------------------------------------------------ */
 static void draw_end_screen(Framebuffer *fb, int oy) {
     const Game *g = game_state();
-    const char *title = (g->state == ST_WIN) ? "YOU WIN!" : "GAME OVER";
+    const char *title = "GAME OVER";
 
     int box_w = 160, box_h = 64;
     int bx = (fb->w - box_w) / 2;
@@ -162,7 +156,6 @@ static void draw_menu(Framebuffer *fb) {
     text_centered(fb, 240, "ARROWS OR WASD : MOVE", C_TEXT_DIM, 1);
     text_centered(fb, 252, "SPACE : BOMB", C_TEXT_DIM, 1);
     text_centered(fb, 264, "ENTER : START", C_TEXT_DIM, 1);
-    text_centered(fb, 296, "BLOW UP BLOCKS - FIND THE EXIT", RGB565(90, 96, 110), 1);
 }
 
 /* ---- entry point ------------------------------------------------------------------ */
@@ -182,6 +175,6 @@ void game_render(Framebuffer *fb) {
     draw_player(fb, HUD_H);
     draw_footer(fb);
 
-    if (g->state == ST_WIN || g->state == ST_LOSE)
+    if (g->state == ST_LOSE)
         draw_end_screen(fb, HUD_H);
 }
