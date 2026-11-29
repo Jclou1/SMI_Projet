@@ -41,8 +41,6 @@ typedef struct {
     Player pl;
 
     int exit_tx, exit_ty; /* cell hiding the exit door */
-    int time_left;        /* ticks */
-    int score;
     int anim;             /* free-running tick counter for animations */
 } Game;
 

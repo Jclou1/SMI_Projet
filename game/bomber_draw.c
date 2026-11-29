@@ -46,21 +46,13 @@ static void draw_hud(Framebuffer *fb) {
     fb_rect(fb, 0, 0, fb->w, HUD_H, C_HUD_BG);
     fb_hline(fb, 0, HUD_H - 1, fb->w, C_HARD_DARK);
 
-    fb_text(fb, 8, 6, "TIME", C_TEXT_DIM, 1);
-    snprintf(buf, sizeof buf, "%d", g->time_left / GAME_TICK_HZ);
-    fb_text(fb, 8, 16, buf, C_TEXT, 3);
-
-    fb_text(fb, 120, 6, "SCORE", C_TEXT_DIM, 1);
-    snprintf(buf, sizeof buf, "%d", g->score);
-    fb_text(fb, 120, 16, buf, C_TEXT, 3);
-
     int n_bombs = 0;
     for (int i = 0; i < g->max_bombs; i++)
         if (g->bombs[i].fuse > 0)
             n_bombs++;
 
     snprintf(buf, sizeof buf, "BOMBS %d", n_bombs);
-    fb_text(fb, 8, 36, buf, C_TEXT_DIM, 1);
+    fb_text(fb, 8, 20, buf, C_TEXT_DIM, 1);
 }
 
 /* ---- playfield ---------------------------------------------------------------- */
@@ -137,19 +129,16 @@ static void draw_player(Framebuffer *fb, int oy) {
 static void draw_end_screen(Framebuffer *fb, int oy) {
     const Game *g = game_state();
     const char *title = (g->state == ST_WIN) ? "YOU WIN!" : "GAME OVER";
-    char buf[32];
 
-    int box_w = 160, box_h = 84;
+    int box_w = 160, box_h = 64;
     int bx = (fb->w - box_w) / 2;
     int by = oy + (ROWS * TILE - box_h) / 2;
     fb_rect(fb, bx, by, box_w, box_h, C_HUD_BG);
     fb_rect_outline(fb, bx, by, box_w, box_h, C_TEXT);
 
-    text_centered(fb, by + 12, title, C_TEXT, 2);
-    snprintf(buf, sizeof buf, "SCORE %d", g->score);
-    text_centered(fb, by + 36, buf, C_TEXT_DIM, 1);
+    text_centered(fb, by + 14, title, C_TEXT, 2);
     if ((g->anim >> 4) & 1)
-        text_centered(fb, by + 56, "PRESS START", C_FLAME, 1);
+        text_centered(fb, by + 40, "PRESS START", C_FLAME, 1);
 }
 
 static void draw_menu(Framebuffer *fb) {

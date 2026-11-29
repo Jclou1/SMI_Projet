@@ -14,7 +14,6 @@
 #define FLAME_TICKS 24               /* 0.4 s */
 #define BOMB_RADIUS 2
 #define HITBOX 6.0f                  /* player half-size in px */
-#define GAME_SECONDS 180
 #define SOFT_CHANCE 38               /* % of free cells that are destructible */
 
 _Static_assert(COLS * TILE == FRAME_W && ROWS * TILE + HUD_H == FRAME_H,
@@ -72,7 +71,6 @@ static int pos_solid(float x, float y) {
 /* ---- bombs and flames ---------------------------------------------------- */
 static void destroy_soft(int tx, int ty) {
     g.tiles[ty][tx] = (tx == g.exit_tx && ty == g.exit_ty) ? T_EXIT : T_EMPTY;
-    g.score += 10;
 }
 
 static void explode(Bomb *b) {
@@ -178,7 +176,6 @@ static void player_update(const Input *in) {
     /* reached the exit? */
     if (g.tiles[ty][tx] == T_EXIT && fabsf(p->x - (tx * TILE + 8)) < 4.0f &&
         fabsf(p->y - (ty * TILE + 8)) < 4.0f) {
-        g.score += 500;
         g.state = ST_WIN;
     }
 }
@@ -216,9 +213,6 @@ static void gen_board(void) {
     g.pl = (Player){1 * TILE + 8, 1 * TILE + 8, 1};
 
     g.max_bombs = 1;
-
-    g.time_left = GAME_SECONDS * GAME_TICK_HZ;
-    g.score = 0;
 }
 
 /* ---- entry points ---------------------------------------------------------- */
@@ -243,8 +237,6 @@ void game_update(const Input *in) {
         player_update(in);
         bombs_update();
         flames_update();
-        if (g.state == ST_PLAY && --g.time_left <= 0)
-            player_die();
         break;
 
     case ST_WIN:
