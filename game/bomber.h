@@ -28,8 +28,6 @@ typedef struct {
 typedef struct {
     float x, y;   /* pixel center inside the playfield */
     int alive;
-    int on_bomb;  /* standing on the tile of the bomb just dropped */
-    int bomb_tx, bomb_ty;
 } Player;
 
 typedef struct {

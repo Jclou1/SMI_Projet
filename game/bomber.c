@@ -54,9 +54,8 @@ static int active_bombs(void) {
     return n;
 }
 
-/* Is a circular body centered at (x, y) overlapping anything solid?
- * Bomb cells can be ignored (the player may stand on a bomb just dropped). */
-static int pos_solid(float x, float y, int ignore_tx, int ignore_ty) {
+/* Is a circular body centered at (x, y) overlapping anything solid? */
+static int pos_solid(float x, float y) {
     for (int cs = 0; cs < 4; cs++) {
         float cx = x + ((cs & 1) ? HITBOX : -HITBOX);
         float cy = y + ((cs & 2) ? HITBOX : -HITBOX);
@@ -65,8 +64,6 @@ static int pos_solid(float x, float y, int ignore_tx, int ignore_ty) {
         if (tx < 0 || ty < 0 || tx >= COLS || ty >= ROWS)
             return 1;
         if (tile_solid(g.tiles[ty][tx]))
-            return 1;
-        if (bomb_at(tx, ty) >= 0 && !(tx == ignore_tx && ty == ignore_ty))
             return 1;
     }
     return 0;
@@ -139,9 +136,6 @@ static void try_place_bomb(void) {
     for (int i = 0; i < MAX_BOMBS; i++) {
         if (g.bombs[i].fuse <= 0) {
             g.bombs[i] = (Bomb){tx, ty, BOMB_FUSE};
-            p->on_bomb = 1;
-            p->bomb_tx = tx;
-            p->bomb_ty = ty;
             return;
         }
     }
@@ -162,20 +156,15 @@ static void player_update(const Input *in) {
         dy *= 0.7071f;
     }
 
-    int itx = p->on_bomb ? p->bomb_tx : -9;
-    int ity = p->on_bomb ? p->bomb_ty : -9;
     float nx = p->x + dx * PLAYER_SPEED;
-    if (!pos_solid(nx, p->y, itx, ity))
+    if (!pos_solid(nx, p->y))
         p->x = nx;
     float ny = p->y + dy * PLAYER_SPEED;
-    if (!pos_solid(p->x, ny, itx, ity))
+    if (!pos_solid(p->x, ny))
         p->y = ny;
 
     int tx = (int)p->x / TILE;
     int ty = (int)p->y / TILE;
-
-    if (p->on_bomb && (tx != p->bomb_tx || ty != p->bomb_ty))
-        p->on_bomb = 0;
 
     if (in->pressed[BTN_A])
         try_place_bomb();
@@ -224,7 +213,7 @@ static void gen_board(void) {
     g.exit_ty = ROWS - 2;
     g.tiles[g.exit_ty][g.exit_tx] = T_SOFT;
 
-    g.pl = (Player){1 * TILE + 8, 1 * TILE + 8, 1, 0, 0, 0};
+    g.pl = (Player){1 * TILE + 8, 1 * TILE + 8, 1};
 
     g.max_bombs = 1;
 
