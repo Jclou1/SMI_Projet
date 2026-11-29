@@ -684,13 +684,26 @@ static void MX_GPIO_Init(void)
 /* USER CODE END Header_StartBlinkGreenTask */
 void StartBlinkGreenTask(void *argument)
 {
-  /* init code for USB_HOST */
-  MX_USB_HOST_Init();
   /* USER CODE BEGIN 5 */
-  /* Infinite loop */
-  for(;;)
+  uint8_t countGreen = 0;
+
+  for (;;)
   {
-    osDelay(1);
+    if (osMutexAcquire(BlinkTurnMutexHandle, osWaitForever) == osOK)
+    {
+      while (countGreen < 5)
+      {
+        HAL_GPIO_WritePin(GPIOG, GPIO_PIN_13, GPIO_PIN_SET);
+        osDelay(500);
+        HAL_GPIO_WritePin(GPIOG, GPIO_PIN_13, GPIO_PIN_RESET);
+        osDelay(500);
+        countGreen++;
+      }
+
+      countGreen = 0;
+      osMutexRelease(BlinkTurnMutexHandle);
+      osDelay(100);
+    }
   }
   /* USER CODE END 5 */
 }
@@ -704,13 +717,28 @@ void StartBlinkGreenTask(void *argument)
 /* USER CODE END Header_StartBlinkRedTask */
 void StartBlinkRedTask(void *argument)
 {
-  /* USER CODE BEGIN StartBlinkRedTask */
-  /* Infinite loop */
-  for(;;)
+  /* USER CODE BEGIN 6 */
+  uint8_t countRed = 0;
+
+  for (;;)
   {
-    osDelay(1);
+    if (osMutexAcquire(BlinkTurnMutexHandle, osWaitForever) == osOK)
+    {
+      while (countRed < 10)
+      {
+        HAL_GPIO_WritePin(GPIOG, GPIO_PIN_14, GPIO_PIN_SET);
+        osDelay(250);
+        HAL_GPIO_WritePin(GPIOG, GPIO_PIN_14, GPIO_PIN_RESET);
+        osDelay(250);
+        countRed++;
+      }
+
+      countRed = 0;
+      osMutexRelease(BlinkTurnMutexHandle);
+      osDelay(100);
+    }
   }
-  /* USER CODE END StartBlinkRedTask */
+  /* USER CODE END 6 */
 }
 
 /**
