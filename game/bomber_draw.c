@@ -40,8 +40,27 @@ static void text_centered(Framebuffer *fb, int cy, const char *s,
 
 /* ---- HUD -------------------------------------------------------------------- */
 static void draw_hud(Framebuffer *fb) {
+    const Game *g = game_state();
+
     fb_rect(fb, 0, 0, fb->w, HUD_H, C_HUD_BG);
     fb_hline(fb, 0, HUD_H - 1, fb->w, C_HARD_DARK);
+
+    /* remaining lives as little player heads */
+    for (int i = 0; i < START_LIVES; i++) {
+        int cx = 14 + i * 20, cy = HUD_H / 2;
+        if (i < g->lives) {
+            fb_disc(fb, cx, cy, 6, C_PLAYER);
+            fb_rect(fb, cx - 4, cy - 2, 8, 3, C_PLAYER_VISOR);
+        } else {
+            fb_disc(fb, cx, cy, 6, C_HARD_DARK);
+        }
+    }
+}
+
+/* ---- bottom overlay: reserved for the future multiplayer UI ------------------- */
+static void draw_footer(Framebuffer *fb) {
+    fb_rect(fb, 0, fb->h - FOOTER_H, fb->w, FOOTER_H, C_HUD_BG);
+    fb_hline(fb, 0, fb->h - FOOTER_H, fb->w, C_HARD_DARK);
 }
 
 /* ---- playfield ---------------------------------------------------------------- */
@@ -161,6 +180,7 @@ void game_render(Framebuffer *fb) {
     draw_flames(fb, HUD_H);
     draw_bombs(fb, HUD_H);
     draw_player(fb, HUD_H);
+    draw_footer(fb);
 
     if (g->state == ST_WIN || g->state == ST_LOSE)
         draw_end_screen(fb, HUD_H);

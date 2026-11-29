@@ -15,8 +15,14 @@
 #define BOMB_RADIUS 2
 #define HITBOX 6.0f                  /* player half-size in px */
 #define SOFT_CHANCE 38               /* % of free cells that are destructible */
+#define START_LIVES 3
 
-_Static_assert(COLS * TILE == FRAME_W && ROWS * TILE + HUD_H == FRAME_H,
+/* Spawn corner: also the respawn point. gen_board() keeps it (and the two
+ * cells leading out of it) free of blocks. */
+#define SPAWN_TX 1
+#define SPAWN_TY 1
+
+_Static_assert(COLS * TILE == FRAME_W && ROWS * TILE + HUD_H + FOOTER_H == FRAME_H,
                "board geometry must match the shared framebuffer size");
 _Static_assert(BOMB_FUSE <= UINT8_MAX, "fuse must fit the per-cell bomb byte");
 
@@ -103,7 +109,9 @@ static void flames_update(void) {
 /* ---- player -------------------------------------------------------------- */
 static void player_die(void) {
     g.pl.alive = 0;
-    g.state = ST_LOSE;
+    g.lives--;
+    if (g.lives <= 0)
+        g.state = ST_LOSE;
 }
 
 static void try_place_bomb(void) {
@@ -117,8 +125,14 @@ static void try_place_bomb(void) {
 
 static void player_update(const Input *in) {
     Player *p = &g.pl;
-    if (!p->alive)
+
+    /* dead: respawn as soon as the spawn corner is safe again */
+    if (!p->alive) {
+        if (g.lives > 0 && g.flames[SPAWN_TY][SPAWN_TX] <= 0 &&
+            g.bombs[SPAWN_TY][SPAWN_TX] == 0)
+            *p = (Player){SPAWN_TX * TILE + 8, SPAWN_TY * TILE + 8, 1};
         return;
+    }
 
     float dx = 0, dy = 0;
     if (in->held[BTN_LEFT]) dx -= 1;
@@ -175,7 +189,9 @@ static void gen_board(void) {
         for (int x = 1; x < COLS - 1; x++) {
             if (g.tiles[y][x] != T_EMPTY)
                 continue;
-            if ((x == 1 && y == 1) || (x == 2 && y == 1) || (x == 1 && y == 2))
+            if ((x == SPAWN_TX && y == SPAWN_TY) ||
+                (x == SPAWN_TX + 1 && y == SPAWN_TY) ||
+                (x == SPAWN_TX && y == SPAWN_TY + 1))
                 continue;
             if (rnd_range(0, 99) < SOFT_CHANCE)
                 g.tiles[y][x] = T_SOFT;
@@ -186,7 +202,8 @@ static void gen_board(void) {
     g.exit_ty = ROWS - 2;
     g.tiles[g.exit_ty][g.exit_tx] = T_SOFT;
 
-    g.pl = (Player){1 * TILE + 8, 1 * TILE + 8, 1};
+    g.pl = (Player){SPAWN_TX * TILE + 8, SPAWN_TY * TILE + 8, 1};
+    g.lives = START_LIVES;
 }
 
 /* ---- entry points ---------------------------------------------------------- */

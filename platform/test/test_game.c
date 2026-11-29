@@ -46,7 +46,7 @@ int main(void) {
     }
     assert(game_state()->pl.x > 40.0f);
 
-    /* dropping a bomb on yourself eventually kills you */
+    /* dropping a bomb on yourself costs a life, then you respawn */
     in.pressed[BTN_A] = 1;
     game_update(&in);
     memset(&in, 0, sizeof in);
@@ -57,8 +57,24 @@ int main(void) {
                 placed++;
     assert(placed == 1);
 
-    for (int i = 0; i < FUSE + 10; i++)
+    /* fuse + flames at the spawn + margin: enough for a full respawn */
+    for (int i = 0; i < FUSE + 40; i++)
         game_update(&in);
+    assert(game_state()->lives == 2);
+    assert(game_state()->pl.alive == 1);
+    assert(game_state()->pl.x > 23.0f && game_state()->pl.x < 25.0f);
+    assert(game_state()->state == ST_PLAY);
+    game_render(&fb); /* lives HUD must render */
+
+    /* two more self-bombs: second-to-last life, then game over */
+    for (int n = 0; n < 2; n++) {
+        in.pressed[BTN_A] = 1;
+        game_update(&in);
+        memset(&in, 0, sizeof in);
+        for (int i = 0; i < FUSE + 40; i++)
+            game_update(&in);
+        assert(game_state()->lives == 1 - n);
+    }
     assert(game_state()->state == ST_LOSE);
     game_render(&fb);
 
