@@ -29,7 +29,7 @@ static void Affichage_LigneSuivante(void)
 {
     ligne++;
     if (ligne >= LIGNES) {
-        //Choix de clearer l'écran quand on arrive à la fin
+        //Choix de clearer l'ï¿½cran quand on arrive ï¿½ la fin
         Affichage_ClearTexte();
     }
 }
@@ -48,13 +48,13 @@ static void Affichage_EcrireCaractere(uint8_t caractere)
         colonne = 0;
         Affichage_LigneSuivante();
     }
-    LCD_WriteChar(caractere, couleurFond, couleurTexte, colonne * 11, ligne * 16); //11 et 16 sont la taille des caractères
+    LCD_WriteChar(caractere, couleurFond, couleurTexte, colonne * 11, ligne * 16); //11 et 16 sont la taille des caractï¿½res
     colonne++;
 }
 
 void Affichage_TerminerReception(void)
 {
-	//Pour afficher les caractères qui pourraient être commande aussi
+	//Pour afficher les caractï¿½res qui pourraient ï¿½tre commande aussi
     uint8_t i;
     for (i = 0; i < longueurCommande; i++) {
         Affichage_EcrireCaractere(commande[i]);
@@ -76,7 +76,7 @@ void Affichage_TraiterOctet(uint8_t octet)
 
     if (longueurCommande == 0) {
         if (octet == 'S' || octet == 'B') {
-        	//Début d'une commande
+        	//Dï¿½but d'une commande
             commande[longueurCommande++] = octet;
         } else {
             Affichage_EcrireCaractere(octet);
@@ -90,7 +90,7 @@ void Affichage_TraiterOctet(uint8_t octet)
         return;
     }
 
-    //Si la commande est complète et valide
+    //Si la commande est complï¿½te et valide
     rouge = (commande[2] - '0') * 10 + commande[3] - '0';
     vert  = (commande[4] - '0') * 10 + commande[5] - '0';
     bleu  = (commande[6] - '0') * 10 + commande[7] - '0';

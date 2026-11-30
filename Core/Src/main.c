@@ -110,6 +110,7 @@ void StartNumpadTask(void *argument);
 /* USER CODE BEGIN PFP */
 
 /* USER CODE END PFP */
+char Numpad_ReadKey(void);
 
 /* Private user code ---------------------------------------------------------*/
 /* USER CODE BEGIN 0 */
@@ -193,7 +194,7 @@ int main(void)
   SPI_InitLCD();
   LCD_InitGPIO();
   LCD_InitSerialInterface();
-//  Affichage_Init();
+  Affichage_Init();
 
   /* USER CODE BEGIN RTOS_THREADS */
   /* add threads, ... */
@@ -597,7 +598,35 @@ static void MX_FMC_Init(void)
   }
 
   /* USER CODE BEGIN FMC_Init 2 */
+  FMC_SDRAM_CommandTypeDef cmd = {0};
 
+  cmd.CommandTarget = FMC_SDRAM_CMD_TARGET_BANK2;
+  cmd.AutoRefreshNumber = 1;
+  cmd.ModeRegisterDefinition = 0;
+
+  cmd.CommandMode = FMC_SDRAM_CMD_CLK_ENABLE;
+  if (HAL_SDRAM_SendCommand(&hsdram1, &cmd, 0x1000) != HAL_OK)
+      Error_Handler();
+
+  HAL_Delay(1);
+
+  cmd.CommandMode = FMC_SDRAM_CMD_PALL;
+  if (HAL_SDRAM_SendCommand(&hsdram1, &cmd, 0x1000) != HAL_OK)
+      Error_Handler();
+
+  cmd.CommandMode = FMC_SDRAM_CMD_AUTOREFRESH_MODE;
+  cmd.AutoRefreshNumber = 8;
+  if (HAL_SDRAM_SendCommand(&hsdram1, &cmd, 0x1000) != HAL_OK)
+      Error_Handler();
+
+  cmd.CommandMode = FMC_SDRAM_CMD_LOAD_MODE;
+  cmd.AutoRefreshNumber = 1;
+  cmd.ModeRegisterDefinition = 0x0231;
+  if (HAL_SDRAM_SendCommand(&hsdram1, &cmd, 0x1000) != HAL_OK)
+      Error_Handler();
+
+  if (HAL_SDRAM_ProgramRefreshRate(&hsdram1, 543) != HAL_OK)
+      Error_Handler();
   /* USER CODE END FMC_Init 2 */
 }
 
@@ -794,6 +823,8 @@ void StartBlinkRedTask(void *argument)
 void StartNumpadTask(void *argument)
 {
   /* USER CODE BEGIN StartNumpadTask */
+	LCD_CopyColorToFrameBuffer(0xF800);
+	LCD_TransmitFrameBuffer();
 	for (;;)
 	{
 		char key = Numpad_ReadKey();

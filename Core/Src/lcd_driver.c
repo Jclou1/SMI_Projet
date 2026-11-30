@@ -181,6 +181,14 @@ void LCD_InitSerialInterface(void)
 }
 
 
+/*void LCD_CopyColorToFrameBuffer(uint16_t color)
+{
+    uint16_t *framebuffer = (uint16_t *)SDRAM_ADDRESS;
+
+    for (uint32_t i = 0; i < 240u * 320u; i++)
+        framebuffer[i] = color;
+}*/
+
 //Fonction pour �crire dans le frame buffer
 void LCD_CopyColorToFrameBuffer(uint16_t color)
 {
@@ -196,12 +204,46 @@ void LCD_CopyColorToFrameBuffer(uint16_t color)
 // Fonction pour envoyer le frame buffer par SPI
 void LCD_TransmitFrameBuffer(void)
 {
-	LCD_SetAddress(0, 0, ILI9341_LCD_PIXEL_WIDTH, ILI9341_LCD_PIXEL_HEIGHT);
+	LCD_SetAddress(0, 0, ILI9341_LCD_PIXEL_WIDTH-1, ILI9341_LCD_PIXEL_HEIGHT-1);
 	LCD_WRX_HIGH();
 	LCD_CS_LOW();
 	SPI_Transmit(frame_buffer_bytes, ILI9341_LCD_PIXEL_TOTAL_BYTES);
+	LCD_CS_HIGH();
 }
 
+
+
+/*void LCD_WriteChar(uint8_t character,
+                   uint16_t backGroundColor,
+                   uint16_t charColor,
+                   uint16_t cursorX,
+                   uint16_t cursorY)
+{
+    if (character < 32 || character > 126)
+        return;
+
+    if ((cursorX + CHAR_WIDTH_16 > 240) ||
+        (cursorY + CHAR_HEIGHT_16 > 320))
+        return;
+
+    uint16_t *framebuffer = (uint16_t *)SDRAM_ADDRESS;
+    uint16_t fontIndex = (character - 32) * CHAR_HEIGHT_16 * 2;
+
+    for (uint16_t y = 0; y < CHAR_HEIGHT_16; y++)
+    {
+        uint8_t rowMSB = Font16_Table[fontIndex + y * 2];
+        uint8_t rowLSB = Font16_Table[fontIndex + y * 2 + 1];
+
+        for (uint16_t x = 0; x < CHAR_WIDTH_16; x++)
+        {
+            uint8_t bits = (x < 8) ? rowMSB : rowLSB;
+            uint8_t mask = (uint8_t)(0x80u >> (x % 8));
+
+            framebuffer[(cursorY + y) * 240u + (cursorX + x)] =
+                (bits & mask) ? charColor : backGroundColor;
+        }
+    }
+}*/
 
 // Fonction pour �crire un caract�re en bitmap (Font16) au pixel _cursorX _cursorY
 void LCD_WriteChar(uint8_t character, uint16_t backGroundColor, uint16_t charColor, uint16_t cursorX, uint16_t cursorY)
@@ -249,6 +291,7 @@ void LCD_WriteChar(uint8_t character, uint16_t backGroundColor, uint16_t charCol
 	LCD_WRX_HIGH();
 	LCD_CS_LOW();
 	SPI_Transmit(char_buff, CHAR_WIDTH_16*CHAR_HEIGHT_16*2);
+	LCD_CS_HIGH();
 }
 
 
@@ -283,7 +326,7 @@ void LCD_InitGPIO(void)
 
     //CS et WRX = 1
     GPIOC->BSRR = (uint32_t)BIT2;
-    GPIOC->BSRR = (uint32_t)BIT13;
+    GPIOD->BSRR = (uint32_t)BIT13;  // WRX/DC au repos à 1
 
     //Sorties push-pull
     GPIOC->OTYPER &= ~BIT2;
@@ -312,11 +355,12 @@ static void LCD_CS_LOW(void)
 }
 static void LCD_WRX_HIGH(void)
 {
-	GPIOC->BSRR = (uint32_t)BIT13;
+    GPIOD->BSRR = (uint32_t)BIT13;
 }
+
 static void LCD_WRX_LOW(void)
 {
-	GPIOC->BSRR = ((uint32_t)BIT13 << 16);
+    GPIOD->BSRR = ((uint32_t)BIT13 << 16);
 }
 
 
