@@ -1,0 +1,4 @@
+../Core/Src/gpio.c:10:6:GPIO_InitPin	5
+../Core/Src/gpio.c:28:6:GPIO_WritePin	3
+../Core/Src/gpio.c:37:6:GPIO_ReadPin	1
+../Core/Src/gpio.c:44:6:GPIO_ConfigAlternateWrap	2

@@ -1,0 +1,6 @@
+../Core/Src/affichage.c:20:13:Affichage_ClearTexte	8	static
+../Core/Src/affichage.c:28:13:Affichage_LigneSuivante	8	static
+../Core/Src/affichage.c:37:13:Affichage_EcrireCaractere	32	static
+../Core/Src/affichage.c:55:6:Affichage_TerminerReception	16	static
+../Core/Src/affichage.c:65:6:Affichage_TraiterOctet	24	static
+../Core/Src/affichage.c:112:6:Affichage_Init	8	static

@@ -24,6 +24,10 @@
 /* Private includes ----------------------------------------------------------*/
 /* USER CODE BEGIN Includes */
 
+#include "affichage.h"
+#include "lcd_driver.h"
+#include "spi.h"
+
 /* USER CODE END Includes */
 
 /* Private typedef -----------------------------------------------------------*/
@@ -72,6 +76,13 @@ const osThreadAttr_t blinkRedTask_attributes = {
   .stack_size = 128 * 4,
   .priority = (osPriority_t) osPriorityBelowNormal,
 };
+/* Definitions for NumpadTask */
+osThreadId_t NumpadTaskHandle;
+const osThreadAttr_t NumpadTask_attributes = {
+  .name = "NumpadTask",
+  .stack_size = 256 * 4,
+  .priority = (osPriority_t) osPriorityNormal,
+};
 /* Definitions for BlinkTurnMutex */
 osMutexId_t BlinkTurnMutexHandle;
 const osMutexAttr_t BlinkTurnMutex_attributes = {
@@ -94,10 +105,12 @@ static void MX_TIM1_Init(void);
 static void MX_USART1_UART_Init(void);
 void StartBlinkGreenTask(void *argument);
 void StartBlinkRedTask(void *argument);
+void StartNumpadTask(void *argument);
 
 /* USER CODE BEGIN PFP */
 
 /* USER CODE END PFP */
+char Numpad_ReadKey(void);
 
 /* Private user code ---------------------------------------------------------*/
 /* USER CODE BEGIN 0 */
@@ -173,6 +186,15 @@ int main(void)
 
   /* creation of blinkRedTask */
   blinkRedTaskHandle = osThreadNew(StartBlinkRedTask, NULL, &blinkRedTask_attributes);
+
+  /* creation of NumpadTask */
+  NumpadTaskHandle = osThreadNew(StartNumpadTask, NULL, &NumpadTask_attributes);
+
+  //Init
+  SPI_InitLCD();
+  LCD_InitGPIO();
+  LCD_InitSerialInterface();
+  Affichage_Init();
 
   /* USER CODE BEGIN RTOS_THREADS */
   /* add threads, ... */
@@ -576,7 +598,35 @@ static void MX_FMC_Init(void)
   }
 
   /* USER CODE BEGIN FMC_Init 2 */
+  FMC_SDRAM_CommandTypeDef cmd = {0};
 
+  cmd.CommandTarget = FMC_SDRAM_CMD_TARGET_BANK2;
+  cmd.AutoRefreshNumber = 1;
+  cmd.ModeRegisterDefinition = 0;
+
+  cmd.CommandMode = FMC_SDRAM_CMD_CLK_ENABLE;
+  if (HAL_SDRAM_SendCommand(&hsdram1, &cmd, 0x1000) != HAL_OK)
+      Error_Handler();
+
+  HAL_Delay(1);
+
+  cmd.CommandMode = FMC_SDRAM_CMD_PALL;
+  if (HAL_SDRAM_SendCommand(&hsdram1, &cmd, 0x1000) != HAL_OK)
+      Error_Handler();
+
+  cmd.CommandMode = FMC_SDRAM_CMD_AUTOREFRESH_MODE;
+  cmd.AutoRefreshNumber = 8;
+  if (HAL_SDRAM_SendCommand(&hsdram1, &cmd, 0x1000) != HAL_OK)
+      Error_Handler();
+
+  cmd.CommandMode = FMC_SDRAM_CMD_LOAD_MODE;
+  cmd.AutoRefreshNumber = 1;
+  cmd.ModeRegisterDefinition = 0x0231;
+  if (HAL_SDRAM_SendCommand(&hsdram1, &cmd, 0x1000) != HAL_OK)
+      Error_Handler();
+
+  if (HAL_SDRAM_ProgramRefreshRate(&hsdram1, 543) != HAL_OK)
+      Error_Handler();
   /* USER CODE END FMC_Init 2 */
 }
 
@@ -593,14 +643,17 @@ static void MX_GPIO_Init(void)
   /* USER CODE END MX_GPIO_Init_1 */
 
   /* GPIO Ports Clock Enable */
+  __HAL_RCC_GPIOE_CLK_ENABLE();
   __HAL_RCC_GPIOC_CLK_ENABLE();
   __HAL_RCC_GPIOF_CLK_ENABLE();
   __HAL_RCC_GPIOH_CLK_ENABLE();
   __HAL_RCC_GPIOA_CLK_ENABLE();
   __HAL_RCC_GPIOB_CLK_ENABLE();
   __HAL_RCC_GPIOG_CLK_ENABLE();
-  __HAL_RCC_GPIOE_CLK_ENABLE();
   __HAL_RCC_GPIOD_CLK_ENABLE();
+
+  /*Configure GPIO pin Output Level */
+  HAL_GPIO_WritePin(GPIOE, NumPadR1_Pin|NumPadR2_Pin|NumPadR3_Pin|NumPadR4_Pin, GPIO_PIN_RESET);
 
   /*Configure GPIO pin Output Level */
   HAL_GPIO_WritePin(GPIOC, NCS_MEMS_SPI_Pin|CSX_Pin|OTG_FS_PSO_Pin, GPIO_PIN_RESET);
@@ -613,6 +666,19 @@ static void MX_GPIO_Init(void)
 
   /*Configure GPIO pin Output Level */
   HAL_GPIO_WritePin(GPIOG, LD3_Pin|LD4_Pin, GPIO_PIN_RESET);
+
+  /*Configure GPIO pins : NumPadR1_Pin NumPadR2_Pin NumPadR3_Pin NumPadR4_Pin */
+  GPIO_InitStruct.Pin = NumPadR1_Pin|NumPadR2_Pin|NumPadR3_Pin|NumPadR4_Pin;
+  GPIO_InitStruct.Mode = GPIO_MODE_OUTPUT_PP;
+  GPIO_InitStruct.Pull = GPIO_NOPULL;
+  GPIO_InitStruct.Speed = GPIO_SPEED_FREQ_LOW;
+  HAL_GPIO_Init(GPIOE, &GPIO_InitStruct);
+
+  /*Configure GPIO pin : NumPadC1_Pin */
+  GPIO_InitStruct.Pin = NumPadC1_Pin;
+  GPIO_InitStruct.Mode = GPIO_MODE_INPUT;
+  GPIO_InitStruct.Pull = GPIO_PULLUP;
+  HAL_GPIO_Init(NumPadC1_GPIO_Port, &GPIO_InitStruct);
 
   /*Configure GPIO pins : NCS_MEMS_SPI_Pin CSX_Pin OTG_FS_PSO_Pin */
   GPIO_InitStruct.Pin = NCS_MEMS_SPI_Pin|CSX_Pin|OTG_FS_PSO_Pin;
@@ -658,6 +724,12 @@ static void MX_GPIO_Init(void)
   GPIO_InitStruct.Pull = GPIO_NOPULL;
   GPIO_InitStruct.Speed = GPIO_SPEED_FREQ_LOW;
   HAL_GPIO_Init(GPIOD, &GPIO_InitStruct);
+
+  /*Configure GPIO pins : NumPadC2_Pin NumPadC3_Pin */
+  GPIO_InitStruct.Pin = NumPadC2_Pin|NumPadC3_Pin;
+  GPIO_InitStruct.Mode = GPIO_MODE_INPUT;
+  GPIO_InitStruct.Pull = GPIO_PULLUP;
+  HAL_GPIO_Init(GPIOG, &GPIO_InitStruct);
 
   /*Configure GPIO pins : LD3_Pin LD4_Pin */
   GPIO_InitStruct.Pin = LD3_Pin|LD4_Pin;
@@ -741,6 +813,32 @@ void StartBlinkRedTask(void *argument)
   /* USER CODE END 6 */
 }
 
+/* USER CODE BEGIN Header_StartNumpadTask */
+/**
+* @brief Function implementing the NumpadTask thread.
+* @param argument: Not used
+* @retval None
+*/
+/* USER CODE END Header_StartNumpadTask */
+void StartNumpadTask(void *argument)
+{
+  /* USER CODE BEGIN StartNumpadTask */
+	LCD_CopyColorToFrameBuffer(0xF800);
+	LCD_TransmitFrameBuffer();
+	for (;;)
+	{
+		char key = Numpad_ReadKey();
+
+		if (key != '\0')
+		{
+			Affichage_TraiterOctet((uint8_t)key);
+		}
+
+		osDelay(10);
+	}
+  /* USER CODE END StartNumpadTask */
+}
+
 /**
   * @brief  Period elapsed callback in non blocking mode
   * @note   This function is called  when TIM6 interrupt took place, inside
@@ -788,8 +886,26 @@ void Error_Handler(void)
 void assert_failed(uint8_t *file, uint32_t line)
 {
   /* USER CODE BEGIN 6 */
-  /* User can add his own implementation to report the file name and line number,
-     ex: printf("Wrong parameters value: file %s on line %d\r\n", file, line) */
+  uint8_t countRed = 0;
+
+  for (;;)
+  {
+    if (osMutexAcquire(BlinkTurnMutexHandle, osWaitForever) == osOK)
+    {
+      while (countRed < 10)
+      {
+        HAL_GPIO_WritePin(GPIOG, GPIO_PIN_14, GPIO_PIN_SET);
+        osDelay(250);
+        HAL_GPIO_WritePin(GPIOG, GPIO_PIN_14, GPIO_PIN_RESET);
+        osDelay(250);
+        countRed++;
+      }
+
+      countRed = 0;
+      osMutexRelease(BlinkTurnMutexHandle);
+      osDelay(100);
+    }
+  }
   /* USER CODE END 6 */
 }
 #endif /* USE_FULL_ASSERT */

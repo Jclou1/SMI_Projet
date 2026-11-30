@@ -1,0 +1,3 @@
+../Core/Src/spi.c:15:6:SPI_InitGPIO	1
+../Core/Src/spi.c:32:6:SPI_InitLCD	1
+../Core/Src/spi.c:42:6:SPI_Transmit	6

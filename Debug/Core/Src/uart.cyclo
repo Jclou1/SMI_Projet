@@ -1,0 +1,5 @@
+../Core/Src/uart.c:22:6:UART5_IRQHandler	11
+../Core/Src/uart.c:88:6:UART5_InitFIFO	1
+../Core/Src/uart.c:94:6:UART5_LireOctet	2
+../Core/Src/uart.c:105:6:UART5_SendOctet	2
+../Core/Src/uart.c:112:6:UART5_SendChaine	2
