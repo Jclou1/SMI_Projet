@@ -128,9 +128,9 @@ static void draw_menu(Framebuffer *fb) {
     const Game *g = game_state();
 
     fb_clear(fb, C_BG);
-    text_centered(fb, 100, "BOMBER", TITLE_COLORS[g->anim_ticks & 3], 5);
+    text_centered(fb, 100, "BOMBER", TITLE_COLORS[(g->anim_ticks >> 4) & 3], 5);
 
-    if ((g->anim_ticks >> 4) & 1)
+    if ((g->anim_ticks >> 5) & 1)
         text_centered(fb, 170, "PRESS START", C_TEXT, 2);
 
     text_centered(fb, 240, "ARROWS OR WASD : MOVE", C_TEXT_DIM, 1);
