@@ -1,0 +1,3 @@
+../Core/Src/spi.c:15:6:SPI_InitGPIO	8	static
+../Core/Src/spi.c:32:6:SPI_InitLCD	8	static
+../Core/Src/spi.c:42:6:SPI_Transmit	24	static

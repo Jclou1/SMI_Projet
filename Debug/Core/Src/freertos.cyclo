@@ -1,3 +1,5 @@
-../Core/Src/freertos.c:61:6:vApplicationIdleHook	1
-../Core/Src/freertos.c:76:6:vApplicationStackOverflowHook	1
-../Core/Src/freertos.c:85:6:vApplicationMallocFailedHook	1
+../Core/Src/freertos.c:53:13:Numpad_ScanRaw	6
+../Core/Src/freertos.c:111:6:Numpad_ReadKey	4
+../Core/Src/freertos.c:139:6:vApplicationIdleHook	1
+../Core/Src/freertos.c:154:6:vApplicationStackOverflowHook	1
+../Core/Src/freertos.c:163:6:vApplicationMallocFailedHook	1

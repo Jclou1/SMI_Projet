@@ -1,0 +1,3 @@
+../Core/Src/delai.c:11:6:SysTick_Init	1
+../Core/Src/delai.c:17:10:SysTick_Now	1
+../Core/Src/delai.c:22:6:SysTick_Delay	2

@@ -1,0 +1,4 @@
+../Core/Src/gpio.c:10:6:GPIO_InitPin	16	static
+../Core/Src/gpio.c:28:6:GPIO_WritePin	16	static
+../Core/Src/gpio.c:37:6:GPIO_ReadPin	24	static
+../Core/Src/gpio.c:44:6:GPIO_ConfigAlternateWrap	32	static

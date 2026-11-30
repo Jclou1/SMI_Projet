@@ -1,0 +1,12 @@
+../Core/Src/lcd_driver.c:38:6:LCD_InitSerialInterface	8	static
+../Core/Src/lcd_driver.c:185:6:LCD_CopyColorToFrameBuffer	24	static
+../Core/Src/lcd_driver.c:197:6:LCD_TransmitFrameBuffer	8	static
+../Core/Src/lcd_driver.c:207:6:LCD_WriteChar	64	static
+../Core/Src/lcd_driver.c:260:6:LCD_SetAddress	24	static
+../Core/Src/lcd_driver.c:278:6:LCD_InitGPIO	8	static
+../Core/Src/lcd_driver.c:304:13:LCD_CS_HIGH	4	static
+../Core/Src/lcd_driver.c:309:13:LCD_CS_LOW	4	static
+../Core/Src/lcd_driver.c:313:13:LCD_WRX_HIGH	4	static
+../Core/Src/lcd_driver.c:317:13:LCD_WRX_LOW	4	static
+../Core/Src/lcd_driver.c:323:13:ILI9341_send_command	16	static
+../Core/Src/lcd_driver.c:335:13:ILI9341_send_data	16	static

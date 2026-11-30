@@ -54,9 +54,21 @@ void Error_Handler(void);
 
 /* USER CODE BEGIN EFP */
 
+char Numpad_ReadKey(void);
+
 /* USER CODE END EFP */
 
 /* Private defines -----------------------------------------------------------*/
+#define NumPadR1_Pin GPIO_PIN_2
+#define NumPadR1_GPIO_Port GPIOE
+#define NumPadR2_Pin GPIO_PIN_3
+#define NumPadR2_GPIO_Port GPIOE
+#define NumPadR3_Pin GPIO_PIN_4
+#define NumPadR3_GPIO_Port GPIOE
+#define NumPadR4_Pin GPIO_PIN_5
+#define NumPadR4_GPIO_Port GPIOE
+#define NumPadC1_Pin GPIO_PIN_6
+#define NumPadC1_GPIO_Port GPIOE
 #define PC14_OSC32_IN_Pin GPIO_PIN_14
 #define PC14_OSC32_IN_GPIO_Port GPIOC
 #define PC15_OSC32_OUT_Pin GPIO_PIN_15
@@ -175,6 +187,10 @@ void Error_Handler(void);
 #define D0_GPIO_Port GPIOD
 #define D1_Pin GPIO_PIN_15
 #define D1_GPIO_Port GPIOD
+#define NumPadC2_Pin GPIO_PIN_2
+#define NumPadC2_GPIO_Port GPIOG
+#define NumPadC3_Pin GPIO_PIN_3
+#define NumPadC3_GPIO_Port GPIOG
 #define BA0_Pin GPIO_PIN_4
 #define BA0_GPIO_Port GPIOG
 #define BA1_Pin GPIO_PIN_5
