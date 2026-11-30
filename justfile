@@ -38,7 +38,7 @@ build:
     set -euo pipefail
     mkdir -p {{BUILD}}
     OBJS=""
-    for src in $(find Core Drivers/STM32F4xx_HAL_Driver/Src Middlewares USB_HOST game platform/stm32 platform/app.c \( -name '*.c' -o -name '*.s' \)); do
+    for src in $(find Core Drivers/STM32F4xx_HAL_Driver/Src Middlewares USB_HOST \( -name '*.c' -o -name '*.s' \)); do
         obj="{{BUILD}}/${src%.*}.o"
         if [ ! -f "$obj" ] || [ "$src" -nt "$obj" ]; then
             mkdir -p "$(dirname "$obj")"

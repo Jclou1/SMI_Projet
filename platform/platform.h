@@ -3,8 +3,6 @@
  * platform. Implement these six functions per target:
  *
  *   platform/pc/main.c      -> SDL2 window, keyboard, frame pacing
- *   platform/stm32 (all .c) -> LTDC/SDRAM framebuffer, FreeRTOS timing,
- *                              input seam (board_input.h)
  *
  * The game itself (game/) never calls any of these directly: it only sees
  * the Input bitfield and the Framebuffer it renders into.

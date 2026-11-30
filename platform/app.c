@@ -1,6 +1,6 @@
 /*
  * Portable game loop: fixed 60 Hz logic ticks, rendering as often as
- * possible. Identical behavior on PC and STM32; the only target-specific
+ * possible. Identical behavior on every target; the only target-specific
  * part is the set of plat_* functions it calls (see platform.h).
  */
 #include "platform.h"

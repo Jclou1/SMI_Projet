@@ -175,10 +175,7 @@ int main(void)
   blinkRedTaskHandle = osThreadNew(StartBlinkRedTask, NULL, &blinkRedTask_attributes);
 
   /* USER CODE BEGIN RTOS_THREADS */
-  /* Game: portable Bomber game (game/ + platform/stm32) in its own task */
-  extern void StartGameTask(void *argument);
-  extern const osThreadAttr_t gameTask_attributes;
-  osThreadNew(StartGameTask, NULL, &gameTask_attributes);
+  /* Game task removed along with platform/stm32 (see git history to restore) */
   /* USER CODE END RTOS_THREADS */
 
   /* USER CODE BEGIN RTOS_EVENTS */
