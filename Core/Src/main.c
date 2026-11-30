@@ -175,7 +175,7 @@ int main(void)
   blinkRedTaskHandle = osThreadNew(StartBlinkRedTask, NULL, &blinkRedTask_attributes);
 
   /* USER CODE BEGIN RTOS_THREADS */
-  /* Game task removed along with platform/stm32 (see git history to restore) */
+  /* add threads, ... */
   /* USER CODE END RTOS_THREADS */
 
   /* USER CODE BEGIN RTOS_EVENTS */
