@@ -58,7 +58,7 @@ void fb_text(Framebuffer *fb, int x, int y, const char *s, uint16_t color, int s
     while (*s) {
         char c = *s++;
         if (c >= 'a' && c <= 'z')
-            c = (char)(c - 'a' + 'A'); /* the font is uppercase only */
+            c = (char)(c - 'a' + 'A');
         const uint8_t *glyph = font5x7_glyph(c);
         if (!glyph) {
             x += (FONT_W + 1) * scale;
