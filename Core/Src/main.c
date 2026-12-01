@@ -27,6 +27,10 @@
 #include "affichage.h"
 #include "lcd_driver.h"
 #include "spi.h"
+#include "usb_host.h"
+#include "usbh_hid_guitar.h"
+#include "guitar_display_task.h"
+extern ApplicationTypeDef Appli_state;
 
 /* USER CODE END Includes */
 
@@ -110,7 +114,6 @@ void StartNumpadTask(void *argument);
 /* USER CODE BEGIN PFP */
 
 /* USER CODE END PFP */
-char Numpad_ReadKey(void);
 
 /* Private user code ---------------------------------------------------------*/
 /* USER CODE BEGIN 0 */
@@ -155,7 +158,10 @@ int main(void)
   MX_TIM1_Init();
   MX_USART1_UART_Init();
   /* USER CODE BEGIN 2 */
-
+  SPI_InitLCD();
+  LCD_InitGPIO();
+  LCD_InitSerialInterface();
+  Affichage_Init();
   /* USER CODE END 2 */
 
   /* Init scheduler */
@@ -166,6 +172,7 @@ int main(void)
 
   /* USER CODE BEGIN RTOS_MUTEX */
   /* add mutexes, ... */
+  MX_USB_HOST_Init();
   /* USER CODE END RTOS_MUTEX */
 
   /* USER CODE BEGIN RTOS_SEMAPHORES */
@@ -190,11 +197,14 @@ int main(void)
   /* creation of NumpadTask */
   NumpadTaskHandle = osThreadNew(StartNumpadTask, NULL, &NumpadTask_attributes);
 
-  //Init
-  SPI_InitLCD();
-  LCD_InitGPIO();
-  LCD_InitSerialInterface();
-  Affichage_Init();
+  //Guitar
+  const osThreadAttr_t GuitarDisplayTask_attributes = {
+      .name = "GuitarDisplay",
+      .stack_size = 1024,
+      .priority = osPriorityLow
+  };
+
+  osThreadNew(StartGuitarDisplayTask, NULL, &GuitarDisplayTask_attributes);
 
   /* USER CODE BEGIN RTOS_THREADS */
   /* add threads, ... */
@@ -789,28 +799,13 @@ void StartBlinkGreenTask(void *argument)
 /* USER CODE END Header_StartBlinkRedTask */
 void StartBlinkRedTask(void *argument)
 {
-  /* USER CODE BEGIN 6 */
-  uint8_t countRed = 0;
-
-  for (;;)
+  /* USER CODE BEGIN StartBlinkRedTask */
+  /* Infinite loop */
+  for(;;)
   {
-    if (osMutexAcquire(BlinkTurnMutexHandle, osWaitForever) == osOK)
-    {
-      while (countRed < 10)
-      {
-        HAL_GPIO_WritePin(GPIOG, GPIO_PIN_14, GPIO_PIN_SET);
-        osDelay(250);
-        HAL_GPIO_WritePin(GPIOG, GPIO_PIN_14, GPIO_PIN_RESET);
-        osDelay(250);
-        countRed++;
-      }
-
-      countRed = 0;
-      osMutexRelease(BlinkTurnMutexHandle);
-      osDelay(100);
-    }
+    osDelay(1);
   }
-  /* USER CODE END 6 */
+  /* USER CODE END StartBlinkRedTask */
 }
 
 /* USER CODE BEGIN Header_StartNumpadTask */
@@ -825,6 +820,14 @@ void StartNumpadTask(void *argument)
   /* USER CODE BEGIN StartNumpadTask */
 	LCD_CopyColorToFrameBuffer(0xF800);
 	LCD_TransmitFrameBuffer();
+
+	///// Pour lancer les rapports guitar
+
+	uint8_t report[USBH_HID_GUITAR_MAX_REPORT];
+	uint8_t length = 0;
+	uint32_t sequence = 0;
+	uint32_t lastSequence = 0;
+
 	for (;;)
 	{
 		char key = Numpad_ReadKey();
@@ -832,6 +835,13 @@ void StartNumpadTask(void *argument)
 		if (key != '\0')
 		{
 			Affichage_TraiterOctet((uint8_t)key);
+		}
+
+		if (Appli_state == APPLICATION_READY &&
+		    USBH_HID_Guitar_GetLatestReport(report, sizeof(report), &length, &sequence) && sequence != lastSequence)
+		{
+		    lastSequence = sequence;
+		    /* Mets un point d’arrêt ici. */
 		}
 
 		osDelay(10);
