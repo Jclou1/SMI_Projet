@@ -27,6 +27,11 @@
 #include "affichage.h"
 #include "lcd_driver.h"
 #include "spi.h"
+#include "usb_host.h"
+#include "usbh_hid_guitar.h"
+#include "guitar.h"
+#include "numpad.h"
+extern ApplicationTypeDef Appli_state;
 
 /* USER CODE END Includes */
 
@@ -76,17 +81,25 @@ const osThreadAttr_t blinkRedTask_attributes = {
   .stack_size = 128 * 4,
   .priority = (osPriority_t) osPriorityBelowNormal,
 };
-/* Definitions for NumpadTask */
-osThreadId_t NumpadTaskHandle;
-const osThreadAttr_t NumpadTask_attributes = {
-  .name = "NumpadTask",
-  .stack_size = 256 * 4,
-  .priority = (osPriority_t) osPriorityNormal,
-};
+
 /* Definitions for BlinkTurnMutex */
 osMutexId_t BlinkTurnMutexHandle;
 const osMutexAttr_t BlinkTurnMutex_attributes = {
   .name = "BlinkTurnMutex"
+};
+
+osThreadId_t GuitarTaskHandle;
+const osThreadAttr_t GuitarTask_attributes = {
+    .name = "GuitarTask",
+    .stack_size = 1024,
+    .priority = osPriorityNormal
+};
+
+osThreadId_t NumpadTaskHandle;
+const osThreadAttr_t NumpadTask_attributes = {
+    .name = "NumpadTask",
+    .stack_size = 1024,
+    .priority = osPriorityNormal
 };
 /* USER CODE BEGIN PV */
 
@@ -105,12 +118,10 @@ static void MX_TIM1_Init(void);
 static void MX_USART1_UART_Init(void);
 void StartBlinkGreenTask(void *argument);
 void StartBlinkRedTask(void *argument);
-void StartNumpadTask(void *argument);
 
 /* USER CODE BEGIN PFP */
 
 /* USER CODE END PFP */
-char Numpad_ReadKey(void);
 
 /* Private user code ---------------------------------------------------------*/
 /* USER CODE BEGIN 0 */
@@ -155,7 +166,10 @@ int main(void)
   MX_TIM1_Init();
   MX_USART1_UART_Init();
   /* USER CODE BEGIN 2 */
-
+  SPI_InitLCD();
+  LCD_InitGPIO();
+  LCD_InitSerialInterface();
+  Affichage_Init();
   /* USER CODE END 2 */
 
   /* Init scheduler */
@@ -166,6 +180,7 @@ int main(void)
 
   /* USER CODE BEGIN RTOS_MUTEX */
   /* add mutexes, ... */
+  MX_USB_HOST_Init();
   /* USER CODE END RTOS_MUTEX */
 
   /* USER CODE BEGIN RTOS_SEMAPHORES */
@@ -187,14 +202,14 @@ int main(void)
   /* creation of blinkRedTask */
   blinkRedTaskHandle = osThreadNew(StartBlinkRedTask, NULL, &blinkRedTask_attributes);
 
-  /* creation of NumpadTask */
-  NumpadTaskHandle = osThreadNew(StartNumpadTask, NULL, &NumpadTask_attributes);
 
-  //Init
-  SPI_InitLCD();
-  LCD_InitGPIO();
-  LCD_InitSerialInterface();
-  Affichage_Init();
+  GuitarTaskHandle = osThreadNew(StartGuitarTask, NULL, &GuitarTask_attributes);
+  //Guitar_SetGameCallback(Jeu_GererGuitare);
+  Guitar_SetDisplayEnabled(0U); //0 pour enlever l'affichage debug
+
+  NumpadTaskHandle = osThreadNew(StartNumpadTask, NULL, &NumpadTask_attributes);
+  //Numpad_SetGameCallback(Jeu_TraiterTouche);
+  Numpad_SetDisplayEnabled(0U); //0 pour enlever l'affichage debug
 
   /* USER CODE BEGIN RTOS_THREADS */
   /* add threads, ... */
@@ -789,54 +804,13 @@ void StartBlinkGreenTask(void *argument)
 /* USER CODE END Header_StartBlinkRedTask */
 void StartBlinkRedTask(void *argument)
 {
-  /* USER CODE BEGIN 6 */
-  uint8_t countRed = 0;
-
-  for (;;)
+  /* USER CODE BEGIN StartBlinkRedTask */
+  /* Infinite loop */
+  for(;;)
   {
-    if (osMutexAcquire(BlinkTurnMutexHandle, osWaitForever) == osOK)
-    {
-      while (countRed < 10)
-      {
-        HAL_GPIO_WritePin(GPIOG, GPIO_PIN_14, GPIO_PIN_SET);
-        osDelay(250);
-        HAL_GPIO_WritePin(GPIOG, GPIO_PIN_14, GPIO_PIN_RESET);
-        osDelay(250);
-        countRed++;
-      }
-
-      countRed = 0;
-      osMutexRelease(BlinkTurnMutexHandle);
-      osDelay(100);
-    }
+    osDelay(1);
   }
-  /* USER CODE END 6 */
-}
-
-/* USER CODE BEGIN Header_StartNumpadTask */
-/**
-* @brief Function implementing the NumpadTask thread.
-* @param argument: Not used
-* @retval None
-*/
-/* USER CODE END Header_StartNumpadTask */
-void StartNumpadTask(void *argument)
-{
-  /* USER CODE BEGIN StartNumpadTask */
-	LCD_CopyColorToFrameBuffer(0xF800);
-	LCD_TransmitFrameBuffer();
-	for (;;)
-	{
-		char key = Numpad_ReadKey();
-
-		if (key != '\0')
-		{
-			Affichage_TraiterOctet((uint8_t)key);
-		}
-
-		osDelay(10);
-	}
-  /* USER CODE END StartNumpadTask */
+  /* USER CODE END StartBlinkRedTask */
 }
 
 /**

@@ -1,0 +1,7 @@
+../Core/Src/numpad.c:38:6:Numpad_SetGameCallback	16	static
+../Core/Src/numpad.c:43:6:Numpad_SetDisplayEnabled	16	static
+../Core/Src/numpad.c:48:13:Numpad_SetAllRows	24	static
+../Core/Src/numpad.c:58:13:Numpad_ScanRaw	16	static
+../Core/Src/numpad.c:92:6:Numpad_Init	8	static
+../Core/Src/numpad.c:100:6:Numpad_ReadKey	16	static
+../Core/Src/numpad.c:126:6:StartNumpadTask	24	static

@@ -1,0 +1,8 @@
+../Core/Src/guitar.c:19:13:Guitar_NotifyGame	24	static
+../Core/Src/guitar.c:30:6:Guitar_SetGameCallback	16	static
+../Core/Src/guitar.c:35:6:Guitar_SetDisplayEnabled	16	static
+../Core/Src/guitar.c:40:13:GuitarLCD_WriteLine	32	static
+../Core/Src/guitar.c:57:13:GuitarLCD_ShowFrets	48	static
+../Core/Src/guitar.c:70:13:GuitarLCD_ShowStrum	56	static
+../Core/Src/guitar.c:118:13:Guitar_HandleStrum	24	static
+../Core/Src/guitar.c:140:6:StartGuitarDisplayTask	104	static
