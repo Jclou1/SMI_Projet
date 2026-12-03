@@ -1,4 +1,0 @@
-../Core/Src/guitar_display_task.c:19:13:GuitarLCD_WriteLine	32	static
-../Core/Src/guitar_display_task.c:37:13:GuitarLCD_ShowFrets	48	static
-../Core/Src/guitar_display_task.c:50:13:GuitarLCD_ShowStrum	56	static
-../Core/Src/guitar_display_task.c:96:6:StartGuitarDisplayTask	104	static

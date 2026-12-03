@@ -29,7 +29,8 @@
 #include "spi.h"
 #include "usb_host.h"
 #include "usbh_hid_guitar.h"
-#include "guitar_display_task.h"
+#include "guitar.h"
+#include "numpad.h"
 extern ApplicationTypeDef Appli_state;
 
 /* USER CODE END Includes */
@@ -80,17 +81,25 @@ const osThreadAttr_t blinkRedTask_attributes = {
   .stack_size = 128 * 4,
   .priority = (osPriority_t) osPriorityBelowNormal,
 };
-/* Definitions for NumpadTask */
-osThreadId_t NumpadTaskHandle;
-const osThreadAttr_t NumpadTask_attributes = {
-  .name = "NumpadTask",
-  .stack_size = 256 * 4,
-  .priority = (osPriority_t) osPriorityNormal,
-};
+
 /* Definitions for BlinkTurnMutex */
 osMutexId_t BlinkTurnMutexHandle;
 const osMutexAttr_t BlinkTurnMutex_attributes = {
   .name = "BlinkTurnMutex"
+};
+
+osThreadId_t GuitarTaskHandle;
+const osThreadAttr_t GuitarTask_attributes = {
+    .name = "GuitarTask",
+    .stack_size = 1024,
+    .priority = osPriorityNormal
+};
+
+osThreadId_t NumpadTaskHandle;
+const osThreadAttr_t NumpadTask_attributes = {
+    .name = "NumpadTask",
+    .stack_size = 1024,
+    .priority = osPriorityNormal
 };
 /* USER CODE BEGIN PV */
 
@@ -109,7 +118,6 @@ static void MX_TIM1_Init(void);
 static void MX_USART1_UART_Init(void);
 void StartBlinkGreenTask(void *argument);
 void StartBlinkRedTask(void *argument);
-void StartNumpadTask(void *argument);
 
 /* USER CODE BEGIN PFP */
 
@@ -194,17 +202,14 @@ int main(void)
   /* creation of blinkRedTask */
   blinkRedTaskHandle = osThreadNew(StartBlinkRedTask, NULL, &blinkRedTask_attributes);
 
-  /* creation of NumpadTask */
+
+  GuitarTaskHandle = osThreadNew(StartGuitarTask, NULL, &GuitarTask_attributes);
+  //Guitar_SetGameCallback(Jeu_GererGuitare);
+  Guitar_SetDisplayEnabled(0U); //0 pour enlever l'affichage debug
+
   NumpadTaskHandle = osThreadNew(StartNumpadTask, NULL, &NumpadTask_attributes);
-
-  //Guitar
-  const osThreadAttr_t GuitarDisplayTask_attributes = {
-      .name = "GuitarDisplay",
-      .stack_size = 1024,
-      .priority = osPriorityLow
-  };
-
-  osThreadNew(StartGuitarDisplayTask, NULL, &GuitarDisplayTask_attributes);
+  //Numpad_SetGameCallback(Jeu_TraiterTouche);
+  Numpad_SetDisplayEnabled(0U); //0 pour enlever l'affichage debug
 
   /* USER CODE BEGIN RTOS_THREADS */
   /* add threads, ... */
@@ -806,47 +811,6 @@ void StartBlinkRedTask(void *argument)
     osDelay(1);
   }
   /* USER CODE END StartBlinkRedTask */
-}
-
-/* USER CODE BEGIN Header_StartNumpadTask */
-/**
-* @brief Function implementing the NumpadTask thread.
-* @param argument: Not used
-* @retval None
-*/
-/* USER CODE END Header_StartNumpadTask */
-void StartNumpadTask(void *argument)
-{
-  /* USER CODE BEGIN StartNumpadTask */
-	LCD_CopyColorToFrameBuffer(0xF800);
-	LCD_TransmitFrameBuffer();
-
-	///// Pour lancer les rapports guitar
-
-	uint8_t report[USBH_HID_GUITAR_MAX_REPORT];
-	uint8_t length = 0;
-	uint32_t sequence = 0;
-	uint32_t lastSequence = 0;
-
-	for (;;)
-	{
-		char key = Numpad_ReadKey();
-
-		if (key != '\0')
-		{
-			Affichage_TraiterOctet((uint8_t)key);
-		}
-
-		if (Appli_state == APPLICATION_READY &&
-		    USBH_HID_Guitar_GetLatestReport(report, sizeof(report), &length, &sequence) && sequence != lastSequence)
-		{
-		    lastSequence = sequence;
-		    /* Mets un point d’arrêt ici. */
-		}
-
-		osDelay(10);
-	}
-  /* USER CODE END StartNumpadTask */
 }
 
 /**

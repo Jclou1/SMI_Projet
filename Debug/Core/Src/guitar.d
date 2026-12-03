@@ -1,5 +1,4 @@
-Core/Src/guitar_display_task.o: ../Core/Src/guitar_display_task.c \
- ../Core/Inc/guitar_display_task.h \
+Core/Src/guitar.o: ../Core/Src/guitar.c ../Core/Inc/guitar.h \
  ../Middlewares/Third_Party/FreeRTOS/Source/CMSIS_RTOS_V2/cmsis_os2.h \
  ../Core/Inc/lcd_driver.h ../Core/Inc/ili9341.h ../Core/Inc/fonts.h \
  ../Middlewares/ST/STM32_USB_Host_Library/Class/HID/Inc/usbh_hid_guitar.h \
@@ -60,7 +59,7 @@ Core/Src/guitar_display_task.o: ../Core/Src/guitar_display_task.c \
  ../Middlewares/ST/STM32_USB_Host_Library/Core/Inc/usbh_core.h \
  ../Middlewares/ST/STM32_USB_Host_Library/Core/Inc/usbh_pipes.h \
  ../Middlewares/ST/STM32_USB_Host_Library/Core/Inc/usbh_ctlreq.h
-../Core/Inc/guitar_display_task.h:
+../Core/Inc/guitar.h:
 ../Middlewares/Third_Party/FreeRTOS/Source/CMSIS_RTOS_V2/cmsis_os2.h:
 ../Core/Inc/lcd_driver.h:
 ../Core/Inc/ili9341.h:
