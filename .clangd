@@ -1,0 +1,41 @@
+CompileFlags:
+  Add:
+    # Target architecture
+    - --target=arm-none-eabi
+    - -mcpu=cortex-m4
+    - -mthumb
+    - -mfpu=fpv4-sp-d16
+    - -mfloat-abi=hard
+
+    # Project headers
+    - -I/home/inlinkcraft/Vault/3_Projects/atollic_workspace/SMI_Projet/Core/Inc
+    - -I/home/inlinkcraft/Vault/3_Projects/atollic_workspace/SMI_Projet/USB_HOST/App
+    - -I/home/inlinkcraft/Vault/3_Projects/atollic_workspace/SMI_Projet/USB_HOST/Target
+
+    # STM32 HAL
+    - -I/home/inlinkcraft/Vault/3_Projects/atollic_workspace/SMI_Projet/Drivers/STM32F4xx_HAL_Driver/Inc
+    - -I/home/inlinkcraft/Vault/3_Projects/atollic_workspace/SMI_Projet/Drivers/STM32F4xx_HAL_Driver/Inc/Legacy
+
+    # CMSIS
+    - -I/home/inlinkcraft/Vault/3_Projects/atollic_workspace/SMI_Projet/Drivers/CMSIS/Device/ST/STM32F4xx/Include
+    - -I/home/inlinkcraft/Vault/3_Projects/atollic_workspace/SMI_Projet/Drivers/CMSIS/Include
+
+    # FreeRTOS
+    - -I/home/inlinkcraft/Vault/3_Projects/atollic_workspace/SMI_Projet/Middlewares/Third_Party/FreeRTOS/Source/include
+    - -I/home/inlinkcraft/Vault/3_Projects/atollic_workspace/SMI_Projet/Middlewares/Third_Party/FreeRTOS/Source/CMSIS_RTOS_V2
+    - -I/home/inlinkcraft/Vault/3_Projects/atollic_workspace/SMI_Projet/Middlewares/Third_Party/FreeRTOS/Source/portable/GCC/ARM_CM4F
+
+    # USB Host
+    - -I/home/inlinkcraft/Vault/3_Projects/atollic_workspace/SMI_Projet/Middlewares/ST/STM32_USB_Host_Library/Core/Inc
+    - -I/home/inlinkcraft/Vault/3_Projects/atollic_workspace/SMI_Projet/Middlewares/ST/STM32_USB_Host_Library/Class/CDC/Inc
+
+    # Game and platform
+    - -I/home/inlinkcraft/Vault/3_Projects/atollic_workspace/SMI_Projet/game
+    - -I/home/inlinkcraft/Vault/3_Projects/atollic_workspace/SMI_Projet/platform
+
+    # Defines
+    - -DUSE_HAL_DRIVER
+    - -DSTM32F429xx
+
+Diagnostics:
+  UnusedIncludes: None
