@@ -209,7 +209,7 @@ int main(void)
 
   NumpadTaskHandle = osThreadNew(StartNumpadTask, NULL, &NumpadTask_attributes);
   //Numpad_SetGameCallback(Jeu_TraiterTouche);
-  Numpad_SetDisplayEnabled(0U); //0 pour enlever l'affichage debug
+  Numpad_SetDisplayEnabled(1U); //0 pour enlever l'affichage debug
 
   /* USER CODE BEGIN RTOS_THREADS */
   /* add threads, ... */

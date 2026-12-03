@@ -37,7 +37,7 @@ typedef void (*GuitarGameCallback_t)(GuitarEventType_t event,
                                      uint8_t changed_frets,
                                      GuitarStrumDirection_t direction);
 
-void StartGuitarDisplayTask(void *argument);
+void StartGuitarTask(void *argument);
 
 /* À appeler avant osKernelStart() pour relier les événements au jeu. */
 void Guitar_SetGameCallback(GuitarGameCallback_t callback);

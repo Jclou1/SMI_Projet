@@ -41,13 +41,13 @@ Idx Name          Size      VMA       LMA       File off  Algn
                   CONTENTS, READONLY, DEBUGGING, OCTETS
  18 .debug_line   000362eb  00000000  00000000  0007e59b  2**0
                   CONTENTS, READONLY, DEBUGGING, OCTETS
- 19 .debug_str    000fa2b4  00000000  00000000  000b4886  2**0
+ 19 .debug_str    000fa2ad  00000000  00000000  000b4886  2**0
                   CONTENTS, READONLY, DEBUGGING, OCTETS
- 20 .comment      00000043  00000000  00000000  001aeb3a  2**0
+ 20 .comment      00000043  00000000  00000000  001aeb33  2**0
                   CONTENTS, READONLY
- 21 .debug_frame  0000a3b4  00000000  00000000  001aeb80  2**2
+ 21 .debug_frame  0000a3b4  00000000  00000000  001aeb78  2**2
                   CONTENTS, READONLY, DEBUGGING, OCTETS
- 22 .debug_line_str 00000062  00000000  00000000  001b8f34  2**0
+ 22 .debug_line_str 00000062  00000000  00000000  001b8f2c  2**0
                   CONTENTS, READONLY, DEBUGGING, OCTETS
 
 Disassembly of section .text:
@@ -965,7 +965,7 @@ void GPIO_InitPin(GPIO_TypeDef *port, uint8_t pin, uint8_t config){
 	...
 
 08000884 <Guitar_NotifyGame>:
-
+//Call le jeu
 static void Guitar_NotifyGame(GuitarEventType_t event,
                               uint8_t frets,
                               uint8_t changed_frets,
@@ -1040,6 +1040,7 @@ void Guitar_SetDisplayEnabled(uint8_t enabled)
 
 080008f0 <GuitarLCD_WriteLine>:
 
+//Affichage pour debug
 static void GuitarLCD_WriteLine(const char *text, uint16_t y)
 {
  80008f0:	b580      	push	{r7, lr}
@@ -1126,7 +1127,7 @@ static void GuitarLCD_WriteLine(const char *text, uint16_t y)
  8000976:	bd80      	pop	{r7, pc}
 
 08000978 <GuitarLCD_ShowFrets>:
-
+//Affichage pour debug
 static void GuitarLCD_ShowFrets(uint8_t frets)
 {
  8000978:	b5b0      	push	{r4, r5, r7, lr}
@@ -1206,7 +1207,7 @@ static void GuitarLCD_ShowFrets(uint8_t frets)
  8000a08:	0800fd30 	.word	0x0800fd30
 
 08000a0c <GuitarLCD_ShowStrum>:
-
+//Affichage pour debug
 static void GuitarLCD_ShowStrum(uint8_t frets,
                                 GuitarStrumDirection_t direction)
 {
@@ -1458,7 +1459,7 @@ static void Guitar_HandleStrum(uint8_t frets, uint8_t raw_strum)
  8000bbe:	73fb      	strb	r3, [r7, #15]
   }
 
-  /* Le jeu reçoit le strum même si l'affichage LCD est désactivé. */
+  // Call le jeu ici
   Guitar_NotifyGame(GUITAR_EVENT_STRUM, frets, 0U, direction);
  8000bc0:	7bfb      	ldrb	r3, [r7, #15]
  8000bc2:	79f9      	ldrb	r1, [r7, #7]
@@ -1488,9 +1489,9 @@ static void Guitar_HandleStrum(uint8_t frets, uint8_t raw_strum)
  8000bea:	bf00      	nop
  8000bec:	20000000 	.word	0x20000000
 
-08000bf0 <StartGuitarDisplayTask>:
+08000bf0 <StartGuitarTask>:
 
-void StartGuitarDisplayTask(void *argument)
+void StartGuitarTask(void *argument)
 {
  8000bf0:	b580      	push	{r7, lr}
  8000bf2:	b098      	sub	sp, #96	@ 0x60
@@ -1524,23 +1525,23 @@ void StartGuitarDisplayTask(void *argument)
   (void)argument;
 
   if (display_enabled != 0U)
- 8000c1c:	4b5d      	ldr	r3, [pc, #372]	@ (8000d94 <StartGuitarDisplayTask+0x1a4>)
+ 8000c1c:	4b5d      	ldr	r3, [pc, #372]	@ (8000d94 <StartGuitarTask+0x1a4>)
  8000c1e:	781b      	ldrb	r3, [r3, #0]
  8000c20:	b2db      	uxtb	r3, r3
  8000c22:	2b00      	cmp	r3, #0
- 8000c24:	d00b      	beq.n	8000c3e <StartGuitarDisplayTask+0x4e>
+ 8000c24:	d00b      	beq.n	8000c3e <StartGuitarTask+0x4e>
   {
     GuitarLCD_WriteLine("GUITARE USB: EN ATTENTE", 0U);
  8000c26:	2100      	movs	r1, #0
- 8000c28:	485b      	ldr	r0, [pc, #364]	@ (8000d98 <StartGuitarDisplayTask+0x1a8>)
+ 8000c28:	485b      	ldr	r0, [pc, #364]	@ (8000d98 <StartGuitarTask+0x1a8>)
  8000c2a:	f7ff fe61 	bl	80008f0 <GuitarLCD_WriteLine>
     GuitarLCD_WriteLine("FRETTES: - - - - -", 20U);
  8000c2e:	2114      	movs	r1, #20
- 8000c30:	485a      	ldr	r0, [pc, #360]	@ (8000d9c <StartGuitarDisplayTask+0x1ac>)
+ 8000c30:	485a      	ldr	r0, [pc, #360]	@ (8000d9c <StartGuitarTask+0x1ac>)
  8000c32:	f7ff fe5d 	bl	80008f0 <GuitarLCD_WriteLine>
     GuitarLCD_WriteLine("JOUE: -", 40U);
  8000c36:	2128      	movs	r1, #40	@ 0x28
- 8000c38:	4859      	ldr	r0, [pc, #356]	@ (8000da0 <StartGuitarDisplayTask+0x1b0>)
+ 8000c38:	4859      	ldr	r0, [pc, #356]	@ (8000da0 <StartGuitarTask+0x1b0>)
  8000c3a:	f7ff fe59 	bl	80008f0 <GuitarLCD_WriteLine>
   }
 
@@ -1554,18 +1555,18 @@ void StartGuitarDisplayTask(void *argument)
  8000c4c:	f009 f8fe 	bl	8009e4c <USBH_HID_Guitar_GetLatestReport>
  8000c50:	4603      	mov	r3, r0
  8000c52:	2b00      	cmp	r3, #0
- 8000c54:	f000 8099 	beq.w	8000d8a <StartGuitarDisplayTask+0x19a>
+ 8000c54:	f000 8099 	beq.w	8000d8a <StartGuitarTask+0x19a>
                                          &length, &sequence) != 0U) &&
         (sequence != lastSequence) && (length > 7U))
  8000c58:	68bb      	ldr	r3, [r7, #8]
                                          &length, &sequence) != 0U) &&
  8000c5a:	6dba      	ldr	r2, [r7, #88]	@ 0x58
  8000c5c:	429a      	cmp	r2, r3
- 8000c5e:	f000 8094 	beq.w	8000d8a <StartGuitarDisplayTask+0x19a>
+ 8000c5e:	f000 8094 	beq.w	8000d8a <StartGuitarTask+0x19a>
         (sequence != lastSequence) && (length > 7U))
  8000c62:	7bfb      	ldrb	r3, [r7, #15]
  8000c64:	2b07      	cmp	r3, #7
- 8000c66:	f240 8090 	bls.w	8000d8a <StartGuitarDisplayTask+0x19a>
+ 8000c66:	f240 8090 	bls.w	8000d8a <StartGuitarTask+0x19a>
     {
       lastSequence = sequence;
  8000c6a:	68bb      	ldr	r3, [r7, #8]
@@ -1579,18 +1580,18 @@ void StartGuitarDisplayTask(void *argument)
  8000c7a:	f887 3056 	strb.w	r3, [r7, #86]	@ 0x56
 
       if ((display_enabled != 0U) && (connectedMessageSent == 0U))
- 8000c7e:	4b45      	ldr	r3, [pc, #276]	@ (8000d94 <StartGuitarDisplayTask+0x1a4>)
+ 8000c7e:	4b45      	ldr	r3, [pc, #276]	@ (8000d94 <StartGuitarTask+0x1a4>)
  8000c80:	781b      	ldrb	r3, [r3, #0]
  8000c82:	b2db      	uxtb	r3, r3
  8000c84:	2b00      	cmp	r3, #0
- 8000c86:	d00a      	beq.n	8000c9e <StartGuitarDisplayTask+0xae>
+ 8000c86:	d00a      	beq.n	8000c9e <StartGuitarTask+0xae>
  8000c88:	f897 305c 	ldrb.w	r3, [r7, #92]	@ 0x5c
  8000c8c:	2b00      	cmp	r3, #0
- 8000c8e:	d106      	bne.n	8000c9e <StartGuitarDisplayTask+0xae>
+ 8000c8e:	d106      	bne.n	8000c9e <StartGuitarTask+0xae>
       {
         GuitarLCD_WriteLine("GUITARE USB: CONNECTEE", 0U);
  8000c90:	2100      	movs	r1, #0
- 8000c92:	4844      	ldr	r0, [pc, #272]	@ (8000da4 <StartGuitarDisplayTask+0x1b4>)
+ 8000c92:	4844      	ldr	r0, [pc, #272]	@ (8000da4 <StartGuitarTask+0x1b4>)
  8000c94:	f7ff fe2c 	bl	80008f0 <GuitarLCD_WriteLine>
         connectedMessageSent = 1U;
  8000c98:	2301      	movs	r3, #1
@@ -1600,9 +1601,9 @@ void StartGuitarDisplayTask(void *argument)
       if (fretsInitialized == 0U)
  8000c9e:	f897 305e 	ldrb.w	r3, [r7, #94]	@ 0x5e
  8000ca2:	2b00      	cmp	r3, #0
- 8000ca4:	d111      	bne.n	8000cca <StartGuitarDisplayTask+0xda>
+ 8000ca4:	d111      	bne.n	8000cca <StartGuitarTask+0xda>
       {
-        /* Synchronise l'état initial sans le signaler comme un nouvel appui. */
+        //Sync l'init
         lastFrets = frets;
  8000ca6:	f897 3057 	ldrb.w	r3, [r7, #87]	@ 0x57
  8000caa:	f887 305f 	strb.w	r3, [r7, #95]	@ 0x5f
@@ -1610,24 +1611,24 @@ void StartGuitarDisplayTask(void *argument)
  8000cae:	2301      	movs	r3, #1
  8000cb0:	f887 305e 	strb.w	r3, [r7, #94]	@ 0x5e
         if (display_enabled != 0U)
- 8000cb4:	4b37      	ldr	r3, [pc, #220]	@ (8000d94 <StartGuitarDisplayTask+0x1a4>)
+ 8000cb4:	4b37      	ldr	r3, [pc, #220]	@ (8000d94 <StartGuitarTask+0x1a4>)
  8000cb6:	781b      	ldrb	r3, [r3, #0]
  8000cb8:	b2db      	uxtb	r3, r3
  8000cba:	2b00      	cmp	r3, #0
- 8000cbc:	d046      	beq.n	8000d4c <StartGuitarDisplayTask+0x15c>
+ 8000cbc:	d046      	beq.n	8000d4c <StartGuitarTask+0x15c>
         {
           GuitarLCD_ShowFrets(frets);
  8000cbe:	f897 3057 	ldrb.w	r3, [r7, #87]	@ 0x57
  8000cc2:	4618      	mov	r0, r3
  8000cc4:	f7ff fe58 	bl	8000978 <GuitarLCD_ShowFrets>
- 8000cc8:	e040      	b.n	8000d4c <StartGuitarDisplayTask+0x15c>
+ 8000cc8:	e040      	b.n	8000d4c <StartGuitarTask+0x15c>
         }
       }
       else if (frets != lastFrets)
  8000cca:	f897 2057 	ldrb.w	r2, [r7, #87]	@ 0x57
  8000cce:	f897 305f 	ldrb.w	r3, [r7, #95]	@ 0x5f
  8000cd2:	429a      	cmp	r2, r3
- 8000cd4:	d03a      	beq.n	8000d4c <StartGuitarDisplayTask+0x15c>
+ 8000cd4:	d03a      	beq.n	8000d4c <StartGuitarTask+0x15c>
       {
         uint8_t changed = frets ^ lastFrets;
  8000cd6:	f897 2057 	ldrb.w	r2, [r7, #87]	@ 0x57
@@ -1648,7 +1649,7 @@ void StartGuitarDisplayTask(void *argument)
         if (pressed != 0U)
  8000d00:	f897 3054 	ldrb.w	r3, [r7, #84]	@ 0x54
  8000d04:	2b00      	cmp	r3, #0
- 8000d06:	d007      	beq.n	8000d18 <StartGuitarDisplayTask+0x128>
+ 8000d06:	d007      	beq.n	8000d18 <StartGuitarTask+0x128>
         {
           Guitar_NotifyGame(GUITAR_EVENT_FRET_PRESSED, frets, pressed,
  8000d08:	f897 2054 	ldrb.w	r2, [r7, #84]	@ 0x54
@@ -1661,7 +1662,7 @@ void StartGuitarDisplayTask(void *argument)
         if (released != 0U)
  8000d18:	f897 3053 	ldrb.w	r3, [r7, #83]	@ 0x53
  8000d1c:	2b00      	cmp	r3, #0
- 8000d1e:	d007      	beq.n	8000d30 <StartGuitarDisplayTask+0x140>
+ 8000d1e:	d007      	beq.n	8000d30 <StartGuitarTask+0x140>
         {
           Guitar_NotifyGame(GUITAR_EVENT_FRET_RELEASED, frets, released,
  8000d20:	f897 2053 	ldrb.w	r2, [r7, #83]	@ 0x53
@@ -1676,11 +1677,11 @@ void StartGuitarDisplayTask(void *argument)
  8000d30:	f897 3057 	ldrb.w	r3, [r7, #87]	@ 0x57
  8000d34:	f887 305f 	strb.w	r3, [r7, #95]	@ 0x5f
         if (display_enabled != 0U)
- 8000d38:	4b16      	ldr	r3, [pc, #88]	@ (8000d94 <StartGuitarDisplayTask+0x1a4>)
+ 8000d38:	4b16      	ldr	r3, [pc, #88]	@ (8000d94 <StartGuitarTask+0x1a4>)
  8000d3a:	781b      	ldrb	r3, [r3, #0]
  8000d3c:	b2db      	uxtb	r3, r3
  8000d3e:	2b00      	cmp	r3, #0
- 8000d40:	d004      	beq.n	8000d4c <StartGuitarDisplayTask+0x15c>
+ 8000d40:	d004      	beq.n	8000d4c <StartGuitarTask+0x15c>
         {
           GuitarLCD_ShowFrets(frets);
  8000d42:	f897 3057 	ldrb.w	r3, [r7, #87]	@ 0x57
@@ -1692,24 +1693,24 @@ void StartGuitarDisplayTask(void *argument)
       if (strum == GUITAR_REPORT_IDLE)
  8000d4c:	f897 3056 	ldrb.w	r3, [r7, #86]	@ 0x56
  8000d50:	2b80      	cmp	r3, #128	@ 0x80
- 8000d52:	d103      	bne.n	8000d5c <StartGuitarDisplayTask+0x16c>
+ 8000d52:	d103      	bne.n	8000d5c <StartGuitarTask+0x16c>
       {
         strumArmed = 1U;
  8000d54:	2301      	movs	r3, #1
  8000d56:	f887 305d 	strb.w	r3, [r7, #93]	@ 0x5d
- 8000d5a:	e016      	b.n	8000d8a <StartGuitarDisplayTask+0x19a>
+ 8000d5a:	e016      	b.n	8000d8a <StartGuitarTask+0x19a>
       }
       else if (((strum == GUITAR_REPORT_STRUM_DN) ||
  8000d5c:	f897 3056 	ldrb.w	r3, [r7, #86]	@ 0x56
  8000d60:	2bff      	cmp	r3, #255	@ 0xff
- 8000d62:	d003      	beq.n	8000d6c <StartGuitarDisplayTask+0x17c>
+ 8000d62:	d003      	beq.n	8000d6c <StartGuitarTask+0x17c>
  8000d64:	f897 3056 	ldrb.w	r3, [r7, #86]	@ 0x56
  8000d68:	2b00      	cmp	r3, #0
- 8000d6a:	d10e      	bne.n	8000d8a <StartGuitarDisplayTask+0x19a>
+ 8000d6a:	d10e      	bne.n	8000d8a <StartGuitarTask+0x19a>
                 (strum == GUITAR_REPORT_STRUM_UP)) &&
  8000d6c:	f897 305d 	ldrb.w	r3, [r7, #93]	@ 0x5d
  8000d70:	2b00      	cmp	r3, #0
- 8000d72:	d00a      	beq.n	8000d8a <StartGuitarDisplayTask+0x19a>
+ 8000d72:	d00a      	beq.n	8000d8a <StartGuitarTask+0x19a>
                (strumArmed != 0U))
       {
         Guitar_HandleStrum(frets, strum);
@@ -1728,7 +1729,7 @@ void StartGuitarDisplayTask(void *argument)
  8000d8a:	2001      	movs	r0, #1
  8000d8c:	f00b f85a 	bl	800be44 <osDelay>
     if ((USBH_HID_Guitar_GetLatestReport(report, sizeof(report),
- 8000d90:	e755      	b.n	8000c3e <StartGuitarDisplayTask+0x4e>
+ 8000d90:	e755      	b.n	8000c3e <StartGuitarTask+0x4e>
  8000d92:	bf00      	nop
  8000d94:	20000000 	.word	0x20000000
  8000d98:	0800fd5c 	.word	0x0800fd5c
@@ -2744,7 +2745,7 @@ int main(void)
  80013c6:	6013      	str	r3, [r2, #0]
 
 
-  GuitarTaskHandle = osThreadNew(StartGuitarDisplayTask, NULL, &GuitarTask_attributes);
+  GuitarTaskHandle = osThreadNew(StartGuitarTask, NULL, &GuitarTask_attributes);
  80013c8:	4a14      	ldr	r2, [pc, #80]	@ (800141c <main+0xc8>)
  80013ca:	2100      	movs	r1, #0
  80013cc:	4814      	ldr	r0, [pc, #80]	@ (8001420 <main+0xcc>)
@@ -2753,7 +2754,7 @@ int main(void)
  80013d4:	4a13      	ldr	r2, [pc, #76]	@ (8001424 <main+0xd0>)
  80013d6:	6013      	str	r3, [r2, #0]
   //Guitar_SetGameCallback(Jeu_GererGuitare);
-  Guitar_SetDisplayEnabled(0U);  //0 pour enlever l'affichage
+  Guitar_SetDisplayEnabled(0U); //0 pour enlever l'affichage debug
  80013d8:	2000      	movs	r0, #0
  80013da:	f7ff fa73 	bl	80008c4 <Guitar_SetDisplayEnabled>
 
@@ -2766,7 +2767,7 @@ int main(void)
  80013ea:	4a11      	ldr	r2, [pc, #68]	@ (8001430 <main+0xdc>)
  80013ec:	6013      	str	r3, [r2, #0]
   //Numpad_SetGameCallback(Jeu_TraiterTouche);
-  Numpad_SetDisplayEnabled(1U);  // 1U pour conserver Affichage_TraiterOctet
+  Numpad_SetDisplayEnabled(1U); //0 pour enlever l'affichage debug
  80013ee:	2001      	movs	r0, #1
  80013f0:	f000 fc82 	bl	8001cf8 <Numpad_SetDisplayEnabled>
   /* USER CODE BEGIN RTOS_EVENTS */
@@ -4419,7 +4420,7 @@ static char Numpad_ScanRaw(void)
  8001d7e:	71fb      	strb	r3, [r7, #7]
  8001d80:	e040      	b.n	8001e04 <Numpad_ScanRaw+0x98>
   {
-    /* Une rangée à 0 à la fois; les colonnes au repos sont tirées à 1. */
+
     HAL_GPIO_WritePin(row_ports[row], row_pins[row], GPIO_PIN_RESET);
  8001d82:	79fb      	ldrb	r3, [r7, #7]
  8001d84:	4a26      	ldr	r2, [pc, #152]	@ (8001e20 <Numpad_ScanRaw+0xb4>)
@@ -4594,7 +4595,7 @@ char Numpad_ReadKey(void)
  8001e9a:	701a      	strb	r2, [r3, #0]
   }
 
-  /* Trois lectures identiques (environ 30 ms si la tâche attend 10 ms). */
+  // 3 Lectures identiques = touche appuyée
   if ((candidate_samples >= 3U) && (stable_key != candidate_key))
  8001e9c:	4b0b      	ldr	r3, [pc, #44]	@ (8001ecc <Numpad_ReadKey+0x6c>)
  8001e9e:	781b      	ldrb	r3, [r3, #0]
@@ -4639,7 +4640,7 @@ void StartNumpadTask(void *argument)
  8001eda:	6078      	str	r0, [r7, #4]
   (void)argument;
 
-  /* Les GPIO sont déjà configurées par MX_GPIO_Init() avant osKernelStart(). */
+  //Gpio already configured
   Numpad_Init();
  8001edc:	f7ff ffaa 	bl	8001e34 <Numpad_Init>
 
@@ -4668,7 +4669,7 @@ void StartNumpadTask(void *argument)
  8001efc:	f7fe fb9a 	bl	8000634 <Affichage_TraiterOctet>
       }
 
-      /* Point d'entrée du jeu : key vaut la touche nouvellement appuyée. */
+      //On call le game ici TODO
       if (game_callback != NULL)
  8001f00:	4b07      	ldr	r3, [pc, #28]	@ (8001f20 <StartNumpadTask+0x4c>)
  8001f02:	681b      	ldr	r3, [r3, #0]

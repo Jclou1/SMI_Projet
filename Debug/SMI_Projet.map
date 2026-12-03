@@ -10548,9 +10548,9 @@ LOAD C:/ST/STM32CubeIDE_2.3.0/STM32CubeIDE/plugins/com.st.stm32cube.ide.mcu.exte
                 0x08000a0c      0x194 ./Core/Src/guitar.o
  .text.Guitar_HandleStrum
                 0x08000ba0       0x50 ./Core/Src/guitar.o
- .text.StartGuitarDisplayTask
+ .text.StartGuitarTask
                 0x08000bf0      0x1b8 ./Core/Src/guitar.o
-                0x08000bf0                StartGuitarDisplayTask
+                0x08000bf0                StartGuitarTask
  .text.LCD_InitSerialInterface
                 0x08000da8      0x21e ./Core/Src/lcd_driver.o
                 0x08000da8                LCD_InitSerialInterface
@@ -12784,61 +12784,61 @@ LOAD C:/ST/STM32CubeIDE_2.3.0/STM32CubeIDE/plugins/com.st.stm32cube.ide.mcu.exte
  .debug_line    0x00034ac7      0xfa0 ./USB_HOST/Target/usbh_conf.o
  .debug_line    0x00035a67      0x884 ./USB_HOST/Target/usbh_platform.o
 
-.debug_str      0x00000000    0xfa2b4
- .debug_str     0x00000000    0xfa2b4 ./Core/Src/affichage.o
+.debug_str      0x00000000    0xfa2ad
+ .debug_str     0x00000000    0xfa2ad ./Core/Src/affichage.o
                                0x46ca (size before relaxing)
- .debug_str     0x000fa2b4    0xdcc49 ./Core/Src/delai.o
- .debug_str     0x000fa2b4     0x3df4 ./Core/Src/font16.o
- .debug_str     0x000fa2b4    0xe1c88 ./Core/Src/freertos.o
- .debug_str     0x000fa2b4    0xdcca6 ./Core/Src/gpio.o
- .debug_str     0x000fa2b4    0xe7cda ./Core/Src/guitar.o
- .debug_str     0x000fa2b4    0xdd990 ./Core/Src/lcd_driver.o
- .debug_str     0x000fa2b4    0xe9905 ./Core/Src/main.o
- .debug_str     0x000fa2b4    0xe2872 ./Core/Src/numpad.o
- .debug_str     0x000fa2b4    0xdd043 ./Core/Src/spi.o
- .debug_str     0x000fa2b4    0xdf845 ./Core/Src/stm32f4xx_hal_msp.o
- .debug_str     0x000fa2b4    0xdd93f ./Core/Src/stm32f4xx_hal_timebase_tim.o
- .debug_str     0x000fa2b4    0xdeb5e ./Core/Src/stm32f4xx_it.o
- .debug_str     0x000fa2b4     0x771d ./Core/Src/sysmem.o
- .debug_str     0x000fa2b4    0xdcde4 ./Core/Src/system_stm32f4xx.o
- .debug_str     0x000fa2b4    0xdd70e ./Core/Src/uart.o
- .debug_str     0x000fa2b4       0x7e ./Core/Startup/startup_stm32f429zitx.o
- .debug_str     0x000fa2b4    0xdda07 ./Drivers/STM32F4xx_HAL_Driver/Src/stm32f4xx_hal.o
- .debug_str     0x000fa2b4    0xdd735 ./Drivers/STM32F4xx_HAL_Driver/Src/stm32f4xx_hal_cortex.o
- .debug_str     0x000fa2b4    0xdcdff ./Drivers/STM32F4xx_HAL_Driver/Src/stm32f4xx_hal_crc.o
- .debug_str     0x000fa2b4    0xdd3c0 ./Drivers/STM32F4xx_HAL_Driver/Src/stm32f4xx_hal_dma2d.o
- .debug_str     0x000fa2b4    0xdcf5f ./Drivers/STM32F4xx_HAL_Driver/Src/stm32f4xx_hal_gpio.o
- .debug_str     0x000fa2b4    0xdd6b9 ./Drivers/STM32F4xx_HAL_Driver/Src/stm32f4xx_hal_hcd.o
- .debug_str     0x000fa2b4    0xdddf4 ./Drivers/STM32F4xx_HAL_Driver/Src/stm32f4xx_hal_i2c.o
- .debug_str     0x000fa2b4    0xdd1b3 ./Drivers/STM32F4xx_HAL_Driver/Src/stm32f4xx_hal_i2c_ex.o
- .debug_str     0x000fa2b4    0xdd448 ./Drivers/STM32F4xx_HAL_Driver/Src/stm32f4xx_hal_ltdc.o
- .debug_str     0x000fa2b4    0xdd218 ./Drivers/STM32F4xx_HAL_Driver/Src/stm32f4xx_hal_rcc.o
- .debug_str     0x000fa2b4    0xdcfdf ./Drivers/STM32F4xx_HAL_Driver/Src/stm32f4xx_hal_rcc_ex.o
- .debug_str     0x000fa2b4    0xdd504 ./Drivers/STM32F4xx_HAL_Driver/Src/stm32f4xx_hal_sdram.o
- .debug_str     0x000fa2b4    0xdd68f ./Drivers/STM32F4xx_HAL_Driver/Src/stm32f4xx_hal_spi.o
- .debug_str     0x000fa2b4    0xde15b ./Drivers/STM32F4xx_HAL_Driver/Src/stm32f4xx_hal_tim.o
- .debug_str     0x000fa2b4    0xdd967 ./Drivers/STM32F4xx_HAL_Driver/Src/stm32f4xx_hal_tim_ex.o
- .debug_str     0x000fa2b4    0xdd7e6 ./Drivers/STM32F4xx_HAL_Driver/Src/stm32f4xx_hal_uart.o
- .debug_str     0x000fa2b4    0xdd9ce ./Drivers/STM32F4xx_HAL_Driver/Src/stm32f4xx_ll_fmc.o
- .debug_str     0x000fa2b4    0xdd78a ./Drivers/STM32F4xx_HAL_Driver/Src/stm32f4xx_ll_usb.o
- .debug_str     0x000fa2b4    0xea393 ./Middlewares/ST/STM32_USB_Host_Library/Class/HID/Src/usbh_hid.o
- .debug_str     0x000fa2b4    0xe933f ./Middlewares/ST/STM32_USB_Host_Library/Class/HID/Src/usbh_hid_guitar.o
- .debug_str     0x000fa2b4    0xea126 ./Middlewares/ST/STM32_USB_Host_Library/Class/HID/Src/usbh_hid_keybd.o
- .debug_str     0x000fa2b4    0xe9fac ./Middlewares/ST/STM32_USB_Host_Library/Class/HID/Src/usbh_hid_mouse.o
- .debug_str     0x000fa2b4    0xe8243 ./Middlewares/ST/STM32_USB_Host_Library/Core/Src/usbh_core.o
- .debug_str     0x000fa2b4    0xe7c1f ./Middlewares/ST/STM32_USB_Host_Library/Core/Src/usbh_ctlreq.o
- .debug_str     0x000fa2b4    0xe798f ./Middlewares/ST/STM32_USB_Host_Library/Core/Src/usbh_ioreq.o
- .debug_str     0x000fa2b4    0xe7925 ./Middlewares/ST/STM32_USB_Host_Library/Core/Src/usbh_pipes.o
- .debug_str     0x000fa2b4    0xe7af0 ./Middlewares/Third_Party/FreeRTOS/Source/CMSIS_RTOS_V2/cmsis_os2.o
- .debug_str     0x000fa2b4     0xabb1 ./Middlewares/Third_Party/FreeRTOS/Source/list.o
- .debug_str     0x000fa2b4     0xc6f1 ./Middlewares/Third_Party/FreeRTOS/Source/queue.o
- .debug_str     0x000fa2b4     0xd42a ./Middlewares/Third_Party/FreeRTOS/Source/tasks.o
- .debug_str     0x000fa2b4     0xcc2d ./Middlewares/Third_Party/FreeRTOS/Source/timers.o
- .debug_str     0x000fa2b4     0x87cd ./Middlewares/Third_Party/FreeRTOS/Source/portable/GCC/ARM_CM4F/port.o
- .debug_str     0x000fa2b4     0xb510 ./Middlewares/Third_Party/FreeRTOS/Source/portable/MemMang/heap_4.o
- .debug_str     0x000fa2b4    0xe9003 ./USB_HOST/App/usb_host.o
- .debug_str     0x000fa2b4    0xe8930 ./USB_HOST/Target/usbh_conf.o
- .debug_str     0x000fa2b4    0xdcce0 ./USB_HOST/Target/usbh_platform.o
+ .debug_str     0x000fa2ad    0xdcc49 ./Core/Src/delai.o
+ .debug_str     0x000fa2ad     0x3df4 ./Core/Src/font16.o
+ .debug_str     0x000fa2ad    0xe1c88 ./Core/Src/freertos.o
+ .debug_str     0x000fa2ad    0xdcca6 ./Core/Src/gpio.o
+ .debug_str     0x000fa2ad    0xe7cd3 ./Core/Src/guitar.o
+ .debug_str     0x000fa2ad    0xdd990 ./Core/Src/lcd_driver.o
+ .debug_str     0x000fa2ad    0xe98fe ./Core/Src/main.o
+ .debug_str     0x000fa2ad    0xe2872 ./Core/Src/numpad.o
+ .debug_str     0x000fa2ad    0xdd043 ./Core/Src/spi.o
+ .debug_str     0x000fa2ad    0xdf845 ./Core/Src/stm32f4xx_hal_msp.o
+ .debug_str     0x000fa2ad    0xdd93f ./Core/Src/stm32f4xx_hal_timebase_tim.o
+ .debug_str     0x000fa2ad    0xdeb5e ./Core/Src/stm32f4xx_it.o
+ .debug_str     0x000fa2ad     0x771d ./Core/Src/sysmem.o
+ .debug_str     0x000fa2ad    0xdcde4 ./Core/Src/system_stm32f4xx.o
+ .debug_str     0x000fa2ad    0xdd70e ./Core/Src/uart.o
+ .debug_str     0x000fa2ad       0x7e ./Core/Startup/startup_stm32f429zitx.o
+ .debug_str     0x000fa2ad    0xdda07 ./Drivers/STM32F4xx_HAL_Driver/Src/stm32f4xx_hal.o
+ .debug_str     0x000fa2ad    0xdd735 ./Drivers/STM32F4xx_HAL_Driver/Src/stm32f4xx_hal_cortex.o
+ .debug_str     0x000fa2ad    0xdcdff ./Drivers/STM32F4xx_HAL_Driver/Src/stm32f4xx_hal_crc.o
+ .debug_str     0x000fa2ad    0xdd3c0 ./Drivers/STM32F4xx_HAL_Driver/Src/stm32f4xx_hal_dma2d.o
+ .debug_str     0x000fa2ad    0xdcf5f ./Drivers/STM32F4xx_HAL_Driver/Src/stm32f4xx_hal_gpio.o
+ .debug_str     0x000fa2ad    0xdd6b9 ./Drivers/STM32F4xx_HAL_Driver/Src/stm32f4xx_hal_hcd.o
+ .debug_str     0x000fa2ad    0xdddf4 ./Drivers/STM32F4xx_HAL_Driver/Src/stm32f4xx_hal_i2c.o
+ .debug_str     0x000fa2ad    0xdd1b3 ./Drivers/STM32F4xx_HAL_Driver/Src/stm32f4xx_hal_i2c_ex.o
+ .debug_str     0x000fa2ad    0xdd448 ./Drivers/STM32F4xx_HAL_Driver/Src/stm32f4xx_hal_ltdc.o
+ .debug_str     0x000fa2ad    0xdd218 ./Drivers/STM32F4xx_HAL_Driver/Src/stm32f4xx_hal_rcc.o
+ .debug_str     0x000fa2ad    0xdcfdf ./Drivers/STM32F4xx_HAL_Driver/Src/stm32f4xx_hal_rcc_ex.o
+ .debug_str     0x000fa2ad    0xdd504 ./Drivers/STM32F4xx_HAL_Driver/Src/stm32f4xx_hal_sdram.o
+ .debug_str     0x000fa2ad    0xdd68f ./Drivers/STM32F4xx_HAL_Driver/Src/stm32f4xx_hal_spi.o
+ .debug_str     0x000fa2ad    0xde15b ./Drivers/STM32F4xx_HAL_Driver/Src/stm32f4xx_hal_tim.o
+ .debug_str     0x000fa2ad    0xdd967 ./Drivers/STM32F4xx_HAL_Driver/Src/stm32f4xx_hal_tim_ex.o
+ .debug_str     0x000fa2ad    0xdd7e6 ./Drivers/STM32F4xx_HAL_Driver/Src/stm32f4xx_hal_uart.o
+ .debug_str     0x000fa2ad    0xdd9ce ./Drivers/STM32F4xx_HAL_Driver/Src/stm32f4xx_ll_fmc.o
+ .debug_str     0x000fa2ad    0xdd78a ./Drivers/STM32F4xx_HAL_Driver/Src/stm32f4xx_ll_usb.o
+ .debug_str     0x000fa2ad    0xea393 ./Middlewares/ST/STM32_USB_Host_Library/Class/HID/Src/usbh_hid.o
+ .debug_str     0x000fa2ad    0xe933f ./Middlewares/ST/STM32_USB_Host_Library/Class/HID/Src/usbh_hid_guitar.o
+ .debug_str     0x000fa2ad    0xea126 ./Middlewares/ST/STM32_USB_Host_Library/Class/HID/Src/usbh_hid_keybd.o
+ .debug_str     0x000fa2ad    0xe9fac ./Middlewares/ST/STM32_USB_Host_Library/Class/HID/Src/usbh_hid_mouse.o
+ .debug_str     0x000fa2ad    0xe8243 ./Middlewares/ST/STM32_USB_Host_Library/Core/Src/usbh_core.o
+ .debug_str     0x000fa2ad    0xe7c1f ./Middlewares/ST/STM32_USB_Host_Library/Core/Src/usbh_ctlreq.o
+ .debug_str     0x000fa2ad    0xe798f ./Middlewares/ST/STM32_USB_Host_Library/Core/Src/usbh_ioreq.o
+ .debug_str     0x000fa2ad    0xe7925 ./Middlewares/ST/STM32_USB_Host_Library/Core/Src/usbh_pipes.o
+ .debug_str     0x000fa2ad    0xe7af0 ./Middlewares/Third_Party/FreeRTOS/Source/CMSIS_RTOS_V2/cmsis_os2.o
+ .debug_str     0x000fa2ad     0xabb1 ./Middlewares/Third_Party/FreeRTOS/Source/list.o
+ .debug_str     0x000fa2ad     0xc6f1 ./Middlewares/Third_Party/FreeRTOS/Source/queue.o
+ .debug_str     0x000fa2ad     0xd42a ./Middlewares/Third_Party/FreeRTOS/Source/tasks.o
+ .debug_str     0x000fa2ad     0xcc2d ./Middlewares/Third_Party/FreeRTOS/Source/timers.o
+ .debug_str     0x000fa2ad     0x87cd ./Middlewares/Third_Party/FreeRTOS/Source/portable/GCC/ARM_CM4F/port.o
+ .debug_str     0x000fa2ad     0xb510 ./Middlewares/Third_Party/FreeRTOS/Source/portable/MemMang/heap_4.o
+ .debug_str     0x000fa2ad    0xe9003 ./USB_HOST/App/usb_host.o
+ .debug_str     0x000fa2ad    0xe8930 ./USB_HOST/Target/usbh_conf.o
+ .debug_str     0x000fa2ad    0xdcce0 ./USB_HOST/Target/usbh_platform.o
 
 .comment        0x00000000       0x43
  .comment       0x00000000       0x43 ./Core/Src/affichage.o
