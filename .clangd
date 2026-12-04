@@ -29,8 +29,14 @@ CompileFlags:
     - -I/home/inlinkcraft/Vault/3_Projects/atollic_workspace/SMI_Projet/Middlewares/ST/STM32_USB_Host_Library/Core/Inc
     - -I/home/inlinkcraft/Vault/3_Projects/atollic_workspace/SMI_Projet/Middlewares/ST/STM32_USB_Host_Library/Class/CDC/Inc
 
-    # Game and platform
+    # WIZnet ioLibrary
+    - -I/home/inlinkcraft/Vault/3_Projects/atollic_workspace/SMI_Projet/Drivers/ioLibrary_Driver-master/Ethernet
+    - -I/home/inlinkcraft/Vault/3_Projects/atollic_workspace/SMI_Projet/Drivers/ioLibrary_Driver-master/Ethernet/W5500
+
+    # Game
     - -I/home/inlinkcraft/Vault/3_Projects/atollic_workspace/SMI_Projet/game
+
+    # Platform
     - -I/home/inlinkcraft/Vault/3_Projects/atollic_workspace/SMI_Projet/platform
 
     # Defines
