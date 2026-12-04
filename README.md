@@ -92,12 +92,6 @@ platform/test/test_game.c headless logic tests
 
 ## Connections Note
 
-SPI:
-NSS  -> PA15
-SCK  -> PC10
-MISO -> PC11
-MOSI -> PC12
-
 ### Ethernet:
 | Ethernet/SPI adpator pin | STM32 dev kit pin | Wire Color |
 | ------------------------ | ----------------- | ---------- |
@@ -106,7 +100,7 @@ MOSI -> PC12
 | SCK                      | PE2 (SPI4_SCK)    | YELLOW     |
 | MI                       | PE5 (SPI4_MISO)   | RED        |
 | MO                       | PE6 (SPI4_MOSI)   | ORANGE     |
-| CS                       | PE4 (SPI4_NSS)    | PURPLE     |
+| CS                       | PE4 (GPIO)        | PURPLE     |
 | V (all)                  | 3V                | WHITE      |
 | G (all)                  | GND               | BLACK      |
 

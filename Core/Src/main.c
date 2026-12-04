@@ -20,6 +20,7 @@
 #include "main.h"
 #include "cmsis_os.h"
 #include "usb_host.h"
+#include "wizchip_conf.h"
 
 /* Private includes ----------------------------------------------------------*/
 /* USER CODE BEGIN Includes */
@@ -27,6 +28,8 @@
 #include "affichage.h"
 #include "lcd_driver.h"
 #include "spi.h"
+#include "ethernet.h"
+#include "socket.h"
 
 /* USER CODE END Includes */
 
@@ -88,6 +91,15 @@ osMutexId_t BlinkTurnMutexHandle;
 const osMutexAttr_t BlinkTurnMutex_attributes = {
   .name = "BlinkTurnMutex"
 };
+
+osMutexId_t EthernetTaskHandle;
+const osThreadAttr_t ethernetTask_attributes = {
+    .name = "ethernetTask",
+    .stack_size = 1024 * 4,
+    .priority = (osPriority_t) osPriorityNormal,
+};
+
+
 /* USER CODE BEGIN PV */
 
 /* USER CODE END PV */
@@ -106,6 +118,7 @@ static void MX_USART1_UART_Init(void);
 void StartBlinkGreenTask(void *argument);
 void StartBlinkRedTask(void *argument);
 void StartNumpadTask(void *argument);
+void EthernetTask(void *argument);
 
 /* USER CODE BEGIN PFP */
 
@@ -154,6 +167,7 @@ int main(void)
   MX_SPI5_Init();
   MX_TIM1_Init();
   MX_USART1_UART_Init();
+  ETH_Init();
   /* USER CODE BEGIN 2 */
 
   /* USER CODE END 2 */
@@ -189,6 +203,9 @@ int main(void)
 
   /* creation of NumpadTask */
   NumpadTaskHandle = osThreadNew(StartNumpadTask, NULL, &NumpadTask_attributes);
+
+  /* creation of internet task */
+  EthernetTaskHandle = osThreadNew(EthernetTask, NULL, &ethernetTask_attributes);
 
   //Init
   SPI_InitLCD();
@@ -837,6 +854,29 @@ void StartNumpadTask(void *argument)
 		osDelay(10);
 	}
   /* USER CODE END StartNumpadTask */
+}
+
+void EthernetTask(void *argument)
+{
+    uint8_t destination_ip[4] = {192, 168, 0, 173};
+    char message[] = "Hello from STM32!\n";
+
+    // Wait until Ethernet initialization is complete.
+    osDelay(100);
+
+    // Open TCP socket 0.
+    socket(0, Sn_MR_TCP, 5000, 0);
+
+    // Connect to your PC.
+    int8_t result = connect(0, destination_ip, 5000);
+
+    if (result == SOCK_OK) {
+        send(0, (uint8_t*)message, sizeof(message) - 1);
+    }
+
+    while (1) {
+        osDelay(1000);
+    }
 }
 
 /**

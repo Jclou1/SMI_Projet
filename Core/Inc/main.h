@@ -59,16 +59,16 @@ char Numpad_ReadKey(void);
 /* USER CODE END EFP */
 
 /* Private defines -----------------------------------------------------------*/
-#define NumPadR1_Pin GPIO_PIN_2
-#define NumPadR1_GPIO_Port GPIOE
-#define NumPadR2_Pin GPIO_PIN_3
-#define NumPadR2_GPIO_Port GPIOE
-#define NumPadR3_Pin GPIO_PIN_4
-#define NumPadR3_GPIO_Port GPIOE
-#define NumPadR4_Pin GPIO_PIN_5
-#define NumPadR4_GPIO_Port GPIOE
-#define NumPadC1_Pin GPIO_PIN_6
-#define NumPadC1_GPIO_Port GPIOE
+#define NumPadR1_Pin GPIO_PIN_8
+#define NumPadR1_GPIO_Port GPIOC
+#define NumPadR2_Pin GPIO_PIN_11
+#define NumPadR2_GPIO_Port GPIOC
+#define NumPadR3_Pin GPIO_PIN_12
+#define NumPadR3_GPIO_Port GPIOC
+#define NumPadR4_Pin GPIO_PIN_7
+#define NumPadR4_GPIO_Port GPIOB
+#define NumPadC1_Pin GPIO_PIN_4
+#define NumPadC1_GPIO_Port GPIOB
 #define PC14_OSC32_IN_Pin GPIO_PIN_14
 #define PC14_OSC32_IN_GPIO_Port GPIOC
 #define PC15_OSC32_OUT_Pin GPIO_PIN_15

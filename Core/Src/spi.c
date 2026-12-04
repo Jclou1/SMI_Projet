@@ -59,3 +59,52 @@ void SPI_Transmit(uint8_t *donnees, uint32_t taille)
         //attendre le Busy
     }
 }
+
+void SPI4_Init(void)
+{
+    // Enable GPIOE and SPI4 clocks
+    RCC->AHB1ENR |= BIT4;
+    RCC->APB2ENR |= BIT13;
+
+    // Configure PE2, PE5, PE6 as SPI4 alternate function AF5
+    GPIO_ConfigAlternateWrap(GPIOE, 2, 5); // SCK
+    GPIO_ConfigAlternateWrap(GPIOE, 5, 5); // MISO
+    GPIO_ConfigAlternateWrap(GPIOE, 6, 5); // MOSI
+
+    // Configure SPI4
+    SPI4->CR1 = 0;
+    SPI4->CR2 = 0;
+
+    /*
+     * Master mode
+     * Baud rate: APB2 / 16
+     * CPOL = 0
+     * CPHA = 0
+     * 8-bit data
+     * Software NSS management
+     * Full duplex
+     */
+    SPI4->CR1 =
+          BIT2       // MSTR
+        | BIT4 | BIT3 // BR = 011 (/16)
+        | BIT8       // SSI
+        | BIT9;      // SSM
+
+    // Enable SPI4
+    SPI4->CR1 |= BIT6;
+}
+
+uint8_t SPI4_TransferByte(uint8_t data)
+{
+    // Wait until transmit buffer is empty
+    while ((SPI4->SR & BIT1) == 0);
+
+    // Write one byte
+    *(__IO uint8_t *)&SPI4->DR = data;
+
+    // Wait until a byte has been received
+    while ((SPI4->SR & BIT0) == 0);
+
+    // Read received byte
+    return *(__IO uint8_t *)&SPI4->DR;
+}
