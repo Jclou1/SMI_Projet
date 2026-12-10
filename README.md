@@ -90,6 +90,20 @@ platform/
 platform/test/test_game.c headless logic tests
 ```
 
+## Connections Note
+
+### Ethernet:
+| Ethernet/SPI adpator pin | STM32 dev kit pin | Wire Color |
+| ------------------------ | ----------------- | ---------- |
+| INT                      | PD4 (GPIO)        | GREEN      |
+| RST                      | PD5 (GPIO)        | BROWN      |
+| SCK                      | PE2 (SPI4_SCK)    | YELLOW     |
+| MI                       | PE5 (SPI4_MISO)   | RED        |
+| MO                       | PE6 (SPI4_MOSI)   | ORANGE     |
+| CS                       | PE4 (GPIO)        | PURPLE     |
+| V (all)                  | 3V                | WHITE      |
+| G (all)                  | GND               | BLACK      |
+
 ## Upgrade paths (kept out for now, on purpose)
 
 - **No tearing**: allocate a second buffer, draw there, and copy/swap at

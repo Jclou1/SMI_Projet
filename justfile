@@ -14,7 +14,22 @@ GDB  := "arm-none-eabi-gdb"
 
 MCU  := "-mcpu=cortex-m4 -mthumb -mfpu=fpv4-sp-d16 -mfloat-abi=hard"
 DEFS := "-DUSE_HAL_DRIVER -DSTM32F429xx"
-INCS := "-ICore/Inc -IUSB_HOST/App -IUSB_HOST/Target -IDrivers/STM32F4xx_HAL_Driver/Inc -IDrivers/STM32F4xx_HAL_Driver/Inc/Legacy -IMiddlewares/Third_Party/FreeRTOS/Source/include -IMiddlewares/Third_Party/FreeRTOS/Source/CMSIS_RTOS_V2 -IMiddlewares/Third_Party/FreeRTOS/Source/portable/GCC/ARM_CM4F -IMiddlewares/ST/STM32_USB_Host_Library/Core/Inc -IMiddlewares/ST/STM32_USB_Host_Library/Class/CDC/Inc -IDrivers/CMSIS/Device/ST/STM32F4xx/Include -IDrivers/CMSIS/Include -Igame -Iplatform"
+INCS := "-ICore/Inc \
+-IUSB_HOST/App \
+-IUSB_HOST/Target \
+-IDrivers/STM32F4xx_HAL_Driver/Inc \
+-IDrivers/STM32F4xx_HAL_Driver/Inc/Legacy \
+-IMiddlewares/Third_Party/FreeRTOS/Source/include \
+-IMiddlewares/Third_Party/FreeRTOS/Source/CMSIS_RTOS_V2 \
+-IMiddlewares/Third_Party/FreeRTOS/Source/portable/GCC/ARM_CM4F \
+-IMiddlewares/ST/STM32_USB_Host_Library/Core/Inc \
+-IMiddlewares/ST/STM32_USB_Host_Library/Class/CDC/Inc \
+-IDrivers/CMSIS/Device/ST/STM32F4xx/Include \
+-IDrivers/CMSIS/Include \
+-IDrivers/ioLibrary_Driver-master/Ethernet \
+-IDrivers/ioLibrary_Driver-master/Ethernet/W5500 \
+-Igame \
+-Iplatform"
 
 CFLAGS  := MCU + " " + DEFS + " " + INCS + " -O0 -g3 -Wall -ffunction-sections -fdata-sections"
 LDFLAGS := MCU + " -TSTM32F429ZITX_FLASH.ld --specs=nosys.specs --specs=nano.specs -Wl,--gc-sections -Wl,-Map=build/SMI_Projet.map -static -Wl,--start-group -lc -lm -Wl,--end-group"
@@ -38,7 +53,10 @@ build:
     set -euo pipefail
     mkdir -p {{BUILD}}
     OBJS=""
-    for src in $(find Core Drivers/STM32F4xx_HAL_Driver/Src Middlewares USB_HOST \( -name '*.c' -o -name '*.s' \)); do
+    for src in $(find Core Drivers/STM32F4xx_HAL_Driver/Src Middlewares USB_HOST \( -name '*.c' -o -name '*.s' \)) \
+        Drivers/ioLibrary_Driver-master/Ethernet/wizchip_conf.c \
+        Drivers/ioLibrary_Driver-master/Ethernet/socket.c \
+        Drivers/ioLibrary_Driver-master/Ethernet/W5500/w5500.c; do
         obj="{{BUILD}}/${src%.*}.o"
         if [ ! -f "$obj" ] || [ "$src" -nt "$obj" ]; then
             mkdir -p "$(dirname "$obj")"

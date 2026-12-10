@@ -20,6 +20,7 @@
 #include "main.h"
 #include "cmsis_os.h"
 #include "usb_host.h"
+#include "wizchip_conf.h"
 
 /* Private includes ----------------------------------------------------------*/
 /* USER CODE BEGIN Includes */
@@ -27,6 +28,8 @@
 #include "affichage.h"
 #include "lcd_driver.h"
 #include "spi.h"
+#include "ethernet.h"
+#include "socket.h"
 #include "usb_host.h"
 #include "usbh_hid_guitar.h"
 #include "guitar.h"
@@ -88,6 +91,14 @@ const osMutexAttr_t BlinkTurnMutex_attributes = {
   .name = "BlinkTurnMutex"
 };
 
+osMutexId_t EthernetTaskHandle;
+const osThreadAttr_t ethernetTask_attributes = {
+    .name = "ethernetTask",
+    .stack_size = 1024 * 4,
+    .priority = (osPriority_t) osPriorityNormal,
+};
+
+
 osThreadId_t GuitarTaskHandle;
 const osThreadAttr_t GuitarTask_attributes = {
     .name = "GuitarTask",
@@ -118,6 +129,8 @@ static void MX_TIM1_Init(void);
 static void MX_USART1_UART_Init(void);
 void StartBlinkGreenTask(void *argument);
 void StartBlinkRedTask(void *argument);
+void StartNumpadTask(void *argument);
+void EthernetTask(void *argument);
 
 /* USER CODE BEGIN PFP */
 
@@ -165,6 +178,7 @@ int main(void)
   MX_SPI5_Init();
   MX_TIM1_Init();
   MX_USART1_UART_Init();
+  ETH_Init();
   /* USER CODE BEGIN 2 */
   SPI_InitLCD();
   LCD_InitGPIO();
@@ -203,6 +217,14 @@ int main(void)
   blinkRedTaskHandle = osThreadNew(StartBlinkRedTask, NULL, &blinkRedTask_attributes);
 
 
+  /* creation of internet task */
+  EthernetTaskHandle = osThreadNew(EthernetTask, NULL, &ethernetTask_attributes);
+
+  //Init
+  SPI_InitLCD();
+  LCD_InitGPIO();
+  LCD_InitSerialInterface();
+  Affichage_Init();
   GuitarTaskHandle = osThreadNew(StartGuitarTask, NULL, &GuitarTask_attributes);
   //Guitar_SetGameCallback(Jeu_GererGuitare);
   Guitar_SetDisplayEnabled(0U); //0 pour enlever l'affichage debug
@@ -811,6 +833,29 @@ void StartBlinkRedTask(void *argument)
     osDelay(1);
   }
   /* USER CODE END StartBlinkRedTask */
+}
+
+void EthernetTask(void *argument)
+{
+    uint8_t destination_ip[4] = {192, 168, 0, 173};
+    char message[] = "Hello from STM32!\n";
+
+    // Wait until Ethernet initialization is complete.
+    osDelay(100);
+
+    // Open TCP socket 0.
+    socket(0, Sn_MR_TCP, 5000, 0);
+
+    // Connect to your PC.
+    int8_t result = connect(0, destination_ip, 5000);
+
+    if (result == SOCK_OK) {
+        send(0, (uint8_t*)message, sizeof(message) - 1);
+    }
+
+    while (1) {
+        osDelay(1000);
+    }
 }
 
 /**
