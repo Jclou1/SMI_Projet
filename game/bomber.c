@@ -5,16 +5,15 @@
 
 #include "game_api.h"
 
-#define MOVE_TICKS 15
+#define MOVE_TICKS 6
 #define BOMB_FUSE_TICKS (2 * GAME_TICK_HZ)
 #define FLAME_TICKS 24
 #define BOMB_RADIUS 2
 #define HITBOX 6.0f
 #define SOFT_BLOCK_PERCENT 38
 
-#define SPAWN_TX 1
-#define SPAWN2_TX (COLS - 2)
-#define SPAWN_TY 1
+#define SPAWN_X(slot) ((slot) % 2 ? COLS - 2 : 1)
+#define SPAWN_Y(slot) ((slot) >= 2 ? ROWS - 2 : 1)
 
 _Static_assert(COLS * TILE == FRAME_W && ROWS * TILE + HUD_H + FOOTER_H == FRAME_H,
                "board geometry must match the shared framebuffer size");
@@ -96,8 +95,9 @@ static void flames_update(void) {
                 g.flames[y][x]--;
 }
 
-static Player player_at_spawn(int spawn_tx) {
-    return (Player){spawn_tx * TILE + TILE / 2, SPAWN_TY * TILE + TILE / 2, 1, 0};
+static Player player_at_spawn(int spawn) {
+    return (Player){SPAWN_X(spawn) * TILE + TILE / 2,
+                    SPAWN_Y(spawn) * TILE + TILE / 2, 1, 0};
 }
 
 static void try_place_bomb(const Player *p) {
@@ -106,12 +106,12 @@ static void try_place_bomb(const Player *p) {
         g.bombs[ty][tx] = BOMB_FUSE_TICKS;
 }
 
-static void player_update(Player *p, int *lives, int spawn_tx,
+static void player_update(Player *p, int *lives, int spawn,
                           const uint8_t *held, const uint8_t *pressed) {
     if (!p->alive) {
-        if (*lives > 0 && g.flames[SPAWN_TY][spawn_tx] == 0 &&
-            g.bombs[SPAWN_TY][spawn_tx] == 0)
-            *p = player_at_spawn(spawn_tx);
+        if (*lives > 0 && g.flames[SPAWN_Y(spawn)][SPAWN_X(spawn)] == 0 &&
+            g.bombs[SPAWN_Y(spawn)][SPAWN_X(spawn)] == 0)
+            *p = player_at_spawn(spawn);
         return;
     }
 
@@ -157,16 +157,18 @@ static void gen_board(void) {
 
     for (int y = 1; y < ROWS - 1; y++)
         for (int x = 1; x < COLS - 1; x++)
-            if (g.tiles[y][x] == T_EMPTY &&
-                abs(x - SPAWN_TX) + abs(y - SPAWN_TY) > 1 &&
-                (g.player_count == 1 || abs(x - SPAWN2_TX) + abs(y - SPAWN_TY) > 1) &&
-                rnd_percent() < SOFT_BLOCK_PERCENT)
-                g.tiles[y][x] = T_SOFT;
+            if (g.tiles[y][x] == T_EMPTY) {
+                int near_spawn = 0;
+                for (int slot = 0; slot < g.player_count && !near_spawn; slot++)
+                    near_spawn = abs(x - SPAWN_X(slot)) + abs(y - SPAWN_Y(slot)) <= 1;
+                if (!near_spawn && rnd_percent() < SOFT_BLOCK_PERCENT)
+                    g.tiles[y][x] = T_SOFT;
+            }
 
-    g.pl = player_at_spawn(SPAWN_TX);
-    g.lives = START_LIVES;
-    g.pl2 = g.player_count == 2 ? player_at_spawn(SPAWN2_TX) : (Player){0};
-    g.lives2 = g.player_count == 2 ? START_LIVES : 0;
+    for (int slot = 0; slot < MAX_PLAYERS; slot++) {
+        g.players[slot] = slot < g.player_count ? player_at_spawn(slot) : (Player){0};
+        g.lives[slot] = slot < g.player_count ? START_LIVES : 0;
+    }
     g.winner = 0;
 }
 
@@ -179,12 +181,16 @@ void game_init(uint32_t seed) {
     g.selected_players = 1;
 }
 
-void game_net_invite(void) { g.state = ST_NET_INVITE; }
-
 void game_net_wait(void) { g.state = ST_NET_WAIT; }
 
-void game_net_start(void) {
-    g.player_count = 2;
+void game_net_host(void) { g.state = ST_NET_HOST; }
+
+void game_net_start(int players) {
+    if (players < 1)
+        players = 1;
+    if (players > MAX_PLAYERS)
+        players = MAX_PLAYERS;
+    g.player_count = players;
     gen_board();
     g.state = ST_PLAY;
 }
@@ -225,11 +231,11 @@ void game_update(const Input *in) {
     case ST_MENU:
         if (!net_enabled && g.selected_players == 3)
             g.selected_players = 2;
-        if (in->pressed[BTN_UP] && g.selected_players > 1)
+        if (in->pressed[0][BTN_UP] && g.selected_players > 1)
             g.selected_players--;
-        else if (in->pressed[BTN_DOWN] && g.selected_players < (net_enabled ? 3 : 2))
+        else if (in->pressed[0][BTN_DOWN] && g.selected_players < (net_enabled ? 3 : 2))
             g.selected_players++;
-        if (in->pressed[BTN_START]) {
+        if (in->pressed[0][BTN_START]) {
             if (net_enabled && g.selected_players == 3) {
                 g.state = ST_NET_WAIT;
             } else {
@@ -240,26 +246,38 @@ void game_update(const Input *in) {
         }
         break;
     case ST_PLAY:
-        player_update(&g.pl, &g.lives, SPAWN_TX, in->held, in->pressed);
-        if (g.player_count == 2) {
-            player_update(&g.pl2, &g.lives2, SPAWN2_TX, in->held2, in->pressed2);
-            if (g.lives <= 0 || g.lives2 <= 0) {
-                g.winner = g.lives > 0 ? 1 : g.lives2 > 0 ? 2 : 0;
+        if (in->pressed[0][BTN_B]) {
+            g.state = ST_MENU;
+            break;
+        }
+        for (int slot = 0; slot < g.player_count; slot++)
+            player_update(&g.players[slot], &g.lives[slot], slot,
+                          in->held[slot], in->pressed[slot]);
+        if (g.player_count == 1) {
+            if (g.lives[0] <= 0)
+                g.state = ST_LOSE;
+        } else {
+            int survivors = 0, last = 0;
+            for (int slot = 0; slot < g.player_count; slot++)
+                if (g.lives[slot] > 0) {
+                    survivors++;
+                    last = slot;
+                }
+            if (survivors <= 1) {
+                g.winner = survivors == 1 ? last + 1 : 0;
                 g.state = ST_RESULT;
             }
-        } else if (g.lives <= 0) {
-            g.state = ST_LOSE;
         }
         bombs_update();
         flames_update();
         break;
     case ST_LOSE:
     case ST_RESULT:
-        if (in->pressed[BTN_START])
+        if (in->pressed[0][BTN_START])
             g.state = ST_MENU;
         break;
     case ST_NET_WAIT:
-    case ST_NET_INVITE:
+    case ST_NET_HOST:
     case ST_NET_RECONNECT:
         break;
     }

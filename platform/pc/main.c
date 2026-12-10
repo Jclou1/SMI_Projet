@@ -2,8 +2,8 @@
  * PC platform backend: SDL2 window + keyboard, 60 fps pacing.
  * The portable game loop (platform/app.c) drives everything else.
  *
- * Controls: P1 WASD + E, P2 arrows + Space,
- * Enter starts, Esc quits.
+ * Controls: P1 WASD + E/B, P2 arrows + Space,
+ * Enter starts, B exits to menu, Esc quits.
  */
 #include <SDL.h>
 #include <stdlib.h>
@@ -55,17 +55,17 @@ static const struct { SDL_Keycode key; Btn btn; int player; } KEYMAP[] = {
     {SDLK_a, BTN_LEFT, 1},        {SDLK_LEFT, BTN_LEFT, 2},
     {SDLK_d, BTN_RIGHT, 1},       {SDLK_RIGHT, BTN_RIGHT, 2},
     {SDLK_e, BTN_A, 1},           {SDLK_SPACE, BTN_A, 2},
+    {SDLK_b, BTN_B, 1},
     {SDLK_RETURN, BTN_START, 1},
 };
 
 static void set_key(SDL_Keycode key, int down) {
     for (size_t i = 0; i < sizeof KEYMAP / sizeof KEYMAP[0]; i++) {
         if (KEYMAP[i].key == key) {
-            uint8_t *held = KEYMAP[i].player == 1 ? input_state.held : input_state.held2;
-            uint8_t *pressed = KEYMAP[i].player == 1 ? input_state.pressed : input_state.pressed2;
-            held[KEYMAP[i].btn] = (uint8_t)down;
+            int slot = KEYMAP[i].player - 1;
+            input_state.held[slot][KEYMAP[i].btn] = (uint8_t)down;
             if (down)
-                pressed[KEYMAP[i].btn] = 1;
+                input_state.pressed[slot][KEYMAP[i].btn] = 1;
         }
     }
 }
@@ -95,7 +95,6 @@ static void poll_events(void) {
 
 void plat_poll_input(Input *in) {
     memset(input_state.pressed, 0, sizeof input_state.pressed);
-    memset(input_state.pressed2, 0, sizeof input_state.pressed2);
     poll_events();
     *in = input_state;
 }

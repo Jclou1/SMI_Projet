@@ -35,11 +35,9 @@ int app_main(void) {
         memset(&polled, 0, sizeof polled);
         plat_poll_input(&polled);
         memcpy(in.held, polled.held, sizeof in.held);
-        memcpy(in.held2, polled.held2, sizeof in.held2);
-        for (int i = 0; i < BTN_COUNT; i++) {
-            in.pressed[i] |= polled.pressed[i];
-            in.pressed2[i] |= polled.pressed2[i];
-        }
+        for (int i = 0; i < BTN_COUNT; i++)
+            for (int p = 0; p < MAX_PLAYERS; p++)
+                in.pressed[p][i] |= polled.pressed[p][i];
 
         while (acc >= GAME_TICK_MS) {
 #ifdef STM32F429xx
@@ -47,7 +45,6 @@ int app_main(void) {
 #endif
                 game_update(&in);
             memset(in.pressed, 0, sizeof in.pressed);
-            memset(in.pressed2, 0, sizeof in.pressed2);
             acc -= GAME_TICK_MS;
         }
 

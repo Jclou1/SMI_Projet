@@ -1,10 +1,13 @@
 #pragma once
+
 #include <stdint.h>
 
 #include "framebuffer.h"
 
 #define GAME_TICK_HZ 60
 #define GAME_TICK_MS (1000 / GAME_TICK_HZ)
+
+#define MAX_PLAYERS 4
 
 typedef enum {
     BTN_UP,
@@ -18,10 +21,8 @@ typedef enum {
 } Btn;
 
 typedef struct {
-    uint8_t held[BTN_COUNT];
-    uint8_t pressed[BTN_COUNT];
-    uint8_t held2[BTN_COUNT];
-    uint8_t pressed2[BTN_COUNT];
+    uint8_t held[MAX_PLAYERS][BTN_COUNT];
+    uint8_t pressed[MAX_PLAYERS][BTN_COUNT];
 } Input;
 
 void game_init(uint32_t seed);

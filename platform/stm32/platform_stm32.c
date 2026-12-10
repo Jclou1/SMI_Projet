@@ -120,10 +120,9 @@ void plat_present(Framebuffer *f) {
 void plat_yield(void) { osDelay(GAME_TICK_MS); }
 
 static void direction(Input *in, int player, Btn btn, uint32_t now) {
-    uint8_t *pressed = player == 0 ? in->pressed : in->pressed2;
     if (!direction_active[player][btn] ||
         now - last_direction[player][btn] >= DIRECTION_HOLD_MS)
-        pressed[btn] = 1;
+        in->pressed[player][btn] = 1;
     last_direction[player][btn] = now;
     direction_active[player][btn] = 1;
 }
@@ -156,10 +155,10 @@ static void input_byte(Input *in, uint8_t byte, uint32_t now) {
     case 's': case 'S': direction(in, 0, BTN_DOWN, now); break;
     case 'a': case 'A': direction(in, 0, BTN_LEFT, now); break;
     case 'd': case 'D': direction(in, 0, BTN_RIGHT, now); break;
-    case 'e': case 'E': in->pressed[BTN_A] = 1; break;
-    case 'q': case 'Q': in->pressed[BTN_B] = 1; break;
-    case ' ': in->pressed2[BTN_A] = 1; break;
-    case '\r': case '\n': in->pressed[BTN_START] = 1; break;
+    case 'e': case 'E': in->pressed[0][BTN_A] = 1; break;
+    case 'q': case 'Q': in->pressed[0][BTN_B] = 1; break;
+    case ' ': in->pressed[1][BTN_A] = 1; break;
+    case '\r': case '\n': in->pressed[0][BTN_START] = 1; break;
     }
 }
 
@@ -181,20 +180,19 @@ void plat_poll_input(Input *in) {
     taskEXIT_CRITICAL();
 
     for (int btn = 0; btn < BTN_COUNT; btn++) {
-        in->pressed[btn] = (pressed >> btn) & 1u;
-        in->held[btn] = (held >> btn) & 1u;
+        in->pressed[0][btn] = (pressed >> btn) & 1u;
+        in->held[0][btn] = (held >> btn) & 1u;
     }
 
     for (unsigned i = 0; i < MAX_INPUT_BYTES && UART5_LireOctet(&byte); i++)
         input_byte(in, byte, now);
 
     for (int player = 0; player < 2; player++) {
-        uint8_t *player_held = player == 0 ? in->held : in->held2;
         for (int btn = BTN_UP; btn <= BTN_RIGHT; btn++) {
             if (direction_active[player][btn] &&
                 now - last_direction[player][btn] >= DIRECTION_HOLD_MS)
                 direction_active[player][btn] = 0;
-            player_held[btn] |= direction_active[player][btn];
+            in->held[player][btn] |= direction_active[player][btn];
         }
     }
 }

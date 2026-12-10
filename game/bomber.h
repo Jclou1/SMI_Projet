@@ -1,6 +1,8 @@
 #pragma once
 #include <stdint.h>
 
+#include "game_api.h"
+
 #define TILE 16
 #define COLS 15
 #define ROWS 14
@@ -14,7 +16,7 @@
 typedef enum { T_EMPTY, T_HARD, T_SOFT } Tile;
 typedef enum {
     ST_MENU, ST_PLAY, ST_LOSE, ST_RESULT,
-    ST_NET_WAIT, ST_NET_INVITE, ST_NET_RECONNECT
+    ST_NET_WAIT, ST_NET_HOST, ST_NET_RECONNECT
 } GameState;
 
 typedef struct {
@@ -29,10 +31,8 @@ typedef struct {
     Tile tiles[ROWS][COLS];
     uint8_t flames[ROWS][COLS];
     uint8_t bombs[ROWS][COLS];
-    Player pl;
-    Player pl2;
-    int lives;
-    int lives2;
+    Player players[MAX_PLAYERS];
+    int lives[MAX_PLAYERS];
     int selected_players;
     int player_count;
     int winner;
@@ -42,9 +42,9 @@ typedef struct {
 const Game *game_state(void);
 void game_net_enable(int enabled);
 int game_net_enabled(void);
-void game_net_invite(void);
 void game_net_wait(void);
-void game_net_start(void);
+void game_net_host(void);
+void game_net_start(int players);
 void game_net_menu(void);
 void game_net_reconnect(void);
 void game_net_resume(void);
