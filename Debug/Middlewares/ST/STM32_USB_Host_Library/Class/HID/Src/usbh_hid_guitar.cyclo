@@ -1,0 +1,5 @@
+../Middlewares/ST/STM32_USB_Host_Library/Class/HID/Src/usbh_hid_guitar.c:16:20:USBH_HID_GuitarInit	4
+../Middlewares/ST/STM32_USB_Host_Library/Class/HID/Src/usbh_hid_guitar.c:36:6:USBH_HID_EventCallback	7
+../Middlewares/ST/STM32_USB_Host_Library/Class/HID/Src/usbh_hid_guitar.c:69:6:USBH_HID_Guitar_SaveReportDescriptor	4
+../Middlewares/ST/STM32_USB_Host_Library/Class/HID/Src/usbh_hid_guitar.c:91:10:USBH_HID_Guitar_GetReportDescriptor	4
+../Middlewares/ST/STM32_USB_Host_Library/Class/HID/Src/usbh_hid_guitar.c:116:9:USBH_HID_Guitar_GetLatestReport	7
