@@ -14,7 +14,7 @@
 #include "game_api.h"
 
 Framebuffer *plat_framebuffer(void);   /* backend-owned pixel buffer         */
-void plat_poll_input(Input *in);       /* fill in->held[] for this frame     */
+void plat_poll_input(Input *in);       /* fill held and pressed for both players */
 uint32_t plat_now_ms(void);            /* millisecond uptime                 */
 uint32_t plat_seed(void);              /* entropy for the game RNG           */
 bool plat_should_quit(void);           /* true = leave the game loop         */

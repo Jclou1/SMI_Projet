@@ -20,6 +20,8 @@ typedef enum {
 typedef struct {
     uint8_t held[BTN_COUNT];
     uint8_t pressed[BTN_COUNT];
+    uint8_t held2[BTN_COUNT];
+    uint8_t pressed2[BTN_COUNT];
 } Input;
 
 void game_init(uint32_t seed);

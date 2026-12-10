@@ -2,7 +2,7 @@
  * PC platform backend: SDL2 window + keyboard, 60 fps pacing.
  * The portable game loop (platform/app.c) drives everything else.
  *
- * Controls: arrows/WASD move, Space (or Z/E) drops a bomb,
+ * Controls: P1 WASD + E, P2 arrows + Right Shift,
  * Enter starts, Esc quits.
  */
 #include <SDL.h>
@@ -17,7 +17,7 @@ static SDL_Window *win;
 static SDL_Renderer *ren;
 static SDL_Texture *tex;
 static Framebuffer pc_fb;
-static uint8_t input_held[BTN_COUNT]; /* last-known keyboard state */
+static Input input_state; /* last-known keyboard state and current poll's presses */
 static int quit_requested;
 static uint32_t next_present;
 
@@ -49,20 +49,25 @@ void plat_yield(void) {
 }
 
 /* ---- input ------------------------------------------------------------------ */
-static const struct { SDL_Keycode key; Btn btn; } KEYMAP[] = {
-    {SDLK_UP, BTN_UP},          {SDLK_w, BTN_UP},
-    {SDLK_DOWN, BTN_DOWN},      {SDLK_s, BTN_DOWN},
-    {SDLK_LEFT, BTN_LEFT},      {SDLK_a, BTN_LEFT},
-    {SDLK_RIGHT, BTN_RIGHT},    {SDLK_d, BTN_RIGHT},
-    {SDLK_SPACE, BTN_A},        {SDLK_z, BTN_A},
-    {SDLK_LSHIFT, BTN_B},       {SDLK_q, BTN_B},
-    {SDLK_RETURN, BTN_START},   {SDLK_KP_ENTER, BTN_START},
+static const struct { SDL_Keycode key; Btn btn; int player; } KEYMAP[] = {
+    {SDLK_w, BTN_UP, 1},          {SDLK_UP, BTN_UP, 2},
+    {SDLK_s, BTN_DOWN, 1},        {SDLK_DOWN, BTN_DOWN, 2},
+    {SDLK_a, BTN_LEFT, 1},        {SDLK_LEFT, BTN_LEFT, 2},
+    {SDLK_d, BTN_RIGHT, 1},       {SDLK_RIGHT, BTN_RIGHT, 2},
+    {SDLK_e, BTN_A, 1},           {SDLK_RSHIFT, BTN_A, 2},
+    {SDLK_RETURN, BTN_START, 1},
 };
 
 static void set_key(SDL_Keycode key, int down) {
-    for (size_t i = 0; i < sizeof KEYMAP / sizeof KEYMAP[0]; i++)
-        if (KEYMAP[i].key == key)
-            input_held[KEYMAP[i].btn] = (uint8_t)down;
+    for (size_t i = 0; i < sizeof KEYMAP / sizeof KEYMAP[0]; i++) {
+        if (KEYMAP[i].key == key) {
+            uint8_t *held = KEYMAP[i].player == 1 ? input_state.held : input_state.held2;
+            uint8_t *pressed = KEYMAP[i].player == 1 ? input_state.pressed : input_state.pressed2;
+            held[KEYMAP[i].btn] = (uint8_t)down;
+            if (down)
+                pressed[KEYMAP[i].btn] = 1;
+        }
+    }
 }
 
 static void poll_events(void) {
@@ -89,8 +94,10 @@ static void poll_events(void) {
 }
 
 void plat_poll_input(Input *in) {
+    memset(input_state.pressed, 0, sizeof input_state.pressed);
+    memset(input_state.pressed2, 0, sizeof input_state.pressed2);
     poll_events();
-    memcpy(in->held, input_held, sizeof in->held);
+    *in = input_state;
 }
 
 /* ---- init -------------------------------------------------------------------- */

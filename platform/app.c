@@ -7,14 +7,6 @@
 
 #include <string.h>
 
-/* Edge detection: pressed[] = held this tick && not held last tick. */
-static void input_commit(Input *in) {
-    static uint8_t prev[BTN_COUNT];
-    for (int i = 0; i < BTN_COUNT; i++)
-        in->pressed[i] = (uint8_t)(in->held[i] && !prev[i]);
-    memcpy(prev, in->held, sizeof prev);
-}
-
 int app_main(void) {
     Framebuffer *fb = plat_framebuffer();
     Input in;
@@ -32,12 +24,20 @@ int app_main(void) {
         if (acc > 200) /* don't build up a backlog after a stall (debugger, ...) */
             acc = 200;
 
-        memset(in.held, 0, sizeof in.held);
-        plat_poll_input(&in);
-        input_commit(&in);
+        Input polled;
+        memset(&polled, 0, sizeof polled);
+        plat_poll_input(&polled);
+        memcpy(in.held, polled.held, sizeof in.held);
+        memcpy(in.held2, polled.held2, sizeof in.held2);
+        for (int i = 0; i < BTN_COUNT; i++) {
+            in.pressed[i] |= polled.pressed[i];
+            in.pressed2[i] |= polled.pressed2[i];
+        }
 
         while (acc >= GAME_TICK_MS) {
             game_update(&in);
+            memset(in.pressed, 0, sizeof in.pressed);
+            memset(in.pressed2, 0, sizeof in.pressed2);
             acc -= GAME_TICK_MS;
         }
 

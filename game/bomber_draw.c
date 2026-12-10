@@ -16,6 +16,8 @@
 #define C_FLAME_HI RGB565(255, 226, 96)
 #define C_PLAYER RGB565(238, 238, 238)
 #define C_PLAYER_VISOR RGB565(44, 120, 240)
+#define C_PLAYER2 RGB565(255, 210, 120)
+#define C_PLAYER2_VISOR RGB565(220, 55, 55)
 
 static const uint16_t TITLE_COLORS[] = {
     RGB565(255, 140, 0), RGB565(255, 196, 0),
@@ -33,13 +35,27 @@ static void draw_hud(Framebuffer *fb) {
     fb_rect(fb, 0, 0, fb->w, HUD_H, C_HUD_BG);
     fb_hline(fb, 0, HUD_H - 1, fb->w, C_HARD_DARK);
 
+    if (g->player_count == 2) {
+        fb_text(fb, 8, 5, "P1", C_PLAYER_VISOR, 1);
+        fb_text(fb, 128, 5, "P2", C_PLAYER2_VISOR, 1);
+    }
+
     for (int i = 0; i < START_LIVES; i++) {
-        int cx = 14 + i * 20, cy = HUD_H / 2;
+        int cx = 14 + i * 20, cy = g->player_count == 2 ? 29 : HUD_H / 2;
         if (i < g->lives) {
             fb_disc(fb, cx, cy, 6, C_PLAYER);
             fb_rect(fb, cx - 4, cy - 2, 8, 3, C_PLAYER_VISOR);
         } else {
             fb_disc(fb, cx, cy, 6, C_HARD_DARK);
+        }
+        if (g->player_count == 2) {
+            cx += 120;
+            if (i < g->lives2) {
+                fb_disc(fb, cx, cy, 6, C_PLAYER2);
+                fb_rect(fb, cx - 4, cy - 2, 8, 3, C_PLAYER2_VISOR);
+            } else {
+                fb_disc(fb, cx, cy, 6, C_HARD_DARK);
+            }
         }
     }
 }
@@ -102,13 +118,13 @@ static void draw_bombs(Framebuffer *fb, int oy) {
         }
 }
 
-static void draw_player(Framebuffer *fb, int oy) {
-    const Game *g = game_state();
-    if (!g->pl.alive)
+static void draw_player(Framebuffer *fb, int oy, const Player *p,
+                        uint16_t body, uint16_t visor) {
+    if (!p->alive)
         return;
-    int cx = (int)g->pl.x, cy = oy + (int)g->pl.y;
-    fb_disc(fb, cx, cy, 6, C_PLAYER);
-    fb_rect(fb, cx - 4, cy - 2, 8, 3, C_PLAYER_VISOR);
+    int cx = (int)p->x, cy = oy + (int)p->y;
+    fb_disc(fb, cx, cy, 6, body);
+    fb_rect(fb, cx - 4, cy - 2, 8, 3, visor);
 }
 
 static void draw_end_screen(Framebuffer *fb, int oy) {
@@ -119,23 +135,29 @@ static void draw_end_screen(Framebuffer *fb, int oy) {
     fb_rect(fb, bx, by, box_w, box_h, C_HUD_BG);
     fb_rect_outline(fb, bx, by, box_w, box_h, C_TEXT);
 
-    text_centered(fb, by + 14, "GAME OVER", C_TEXT, 2);
+    const char *result = g->state == ST_LOSE ? "GAME OVER" :
+                         g->winner == 1 ? "P1 WINS" :
+                         g->winner == 2 ? "P2 WINS" : "DRAW";
+    text_centered(fb, by + 14, result, C_TEXT, 2);
     if ((g->anim_ticks >> 4) & 1)
-        text_centered(fb, by + 40, "PRESS START", C_FLAME, 1);
+        text_centered(fb, by + 40, "PRESS ENTER", C_FLAME, 1);
 }
 
 static void draw_menu(Framebuffer *fb) {
     const Game *g = game_state();
 
     fb_clear(fb, C_BG);
-    text_centered(fb, 100, "BOMBER", TITLE_COLORS[(g->anim_ticks >> 4) & 3], 5);
+    text_centered(fb, 66, "BOMBER", TITLE_COLORS[(g->anim_ticks >> 4) & 3], 5);
 
-    if ((g->anim_ticks >> 5) & 1)
-        text_centered(fb, 170, "PRESS START", C_TEXT, 2);
+    text_centered(fb, 132, g->selected_players == 1 ? "> 1 PLAYER" : "  1 PLAYER",
+                  g->selected_players == 1 ? C_FLAME : C_TEXT_DIM, 2);
+    text_centered(fb, 154, g->selected_players == 2 ? "> 2 PLAYERS" : "  2 PLAYERS",
+                  g->selected_players == 2 ? C_FLAME : C_TEXT_DIM, 2);
 
-    text_centered(fb, 240, "ARROWS OR WASD : MOVE", C_TEXT_DIM, 1);
-    text_centered(fb, 252, "SPACE : BOMB", C_TEXT_DIM, 1);
-    text_centered(fb, 264, "ENTER : START", C_TEXT_DIM, 1);
+    text_centered(fb, 208, "W/S : SELECT   ENTER : START", C_TEXT_DIM, 1);
+    text_centered(fb, 232, "P1 WASD : MOVE   E : BOMB", C_TEXT_DIM, 1);
+    text_centered(fb, 244, "P2 ARROWS : MOVE   RSHIFT : BOMB", C_TEXT_DIM, 1);
+    text_centered(fb, 268, "ESC : QUIT", C_TEXT_DIM, 1);
 }
 
 void game_render(Framebuffer *fb) {
@@ -151,9 +173,11 @@ void game_render(Framebuffer *fb) {
     draw_tiles(fb, HUD_H);
     draw_flames(fb, HUD_H);
     draw_bombs(fb, HUD_H);
-    draw_player(fb, HUD_H);
+    draw_player(fb, HUD_H, &g->pl, C_PLAYER, C_PLAYER_VISOR);
+    if (g->player_count == 2)
+        draw_player(fb, HUD_H, &g->pl2, C_PLAYER2, C_PLAYER2_VISOR);
     draw_footer(fb);
 
-    if (g->state == ST_LOSE)
+    if (g->state == ST_LOSE || g->state == ST_RESULT)
         draw_end_screen(fb, HUD_H);
 }

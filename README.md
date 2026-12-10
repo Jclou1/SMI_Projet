@@ -16,7 +16,7 @@ The game currently included is **Bomber**: drop bombs, blow up soft blocks and a
 ┌─────────────────────────────────────────────┐
 │  game/                (portable, pure C)    │
 │                                             │
-│  game_api.h     contract: game_init/         │
+│  game_api.h     contract: game_init/        │
 │                 update/render + Input type  │
 │  bomber.c       logic (grid, bombs, ...)    │
 │  bomber_draw.c  state -> framebuffer        │
@@ -40,7 +40,7 @@ The game currently included is **Bomber**: drop bombs, blow up soft blocks and a
 **The one rule that makes this work:** everything in `game/` is pure C —
 no `SDL.h`, no HAL, no FreeRTOS includes. The game only ever sees:
 
-- `Input` — which abstract buttons (`BTN_UP`... `BTN_START`) are held/pressed,
+- `Input` — which abstract buttons (`BTN_UP`... `BTN_START`) each player holds or presses,
 - `Framebuffer` — an RGB565 pixel buffer to draw into,
 - a fixed tick rate (`GAME_TICK_HZ = 60`).
 
@@ -71,7 +71,16 @@ OS/hardware event  ->  plat_poll_input()  ->  Input bitfield
 | `just monitor`   | Serial console (USART1 via ST-LINK)       |
 | `just debug`     | Flash + GDB attach                        |
 
-PC controls: **arrows/WASD** move, **Space/Z** drops a bomb, **Enter** starts, **Esc** quits.
+PC controls:
+
+- In the menu, **W/S** selects one or two players and **Enter** starts.
+- Player 1: **WASD** moves and **E** drops a bomb.
+- Player 2: **arrow keys** move and **right Shift** drops a bomb.
+- **Enter** returns to the menu after a game; **Esc** quits.
+
+Two-player games are local versus matches on one PC. Each player has three lives;
+bombs can damage either player. The last player with lives remaining wins, or the
+match is a draw if both lose their last life at the same time.
 
 ## Files
 
