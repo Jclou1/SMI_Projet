@@ -28,6 +28,7 @@ INCS := "-ICore/Inc \
 -IDrivers/CMSIS/Include \
 -IDrivers/ioLibrary_Driver-master/Ethernet \
 -IDrivers/ioLibrary_Driver-master/Ethernet/W5500 \
+-IDrivers/ioLibrary_Driver-master/Internet/DHCP \
 -Igame \
 -Iplatform"
 
@@ -53,10 +54,12 @@ build:
     set -euo pipefail
     mkdir -p {{BUILD}}
     OBJS=""
-    for src in $(find Core Drivers/STM32F4xx_HAL_Driver/Src Middlewares USB_HOST \( -name '*.c' -o -name '*.s' \)) \
+    for src in $(find Core Drivers/STM32F4xx_HAL_Driver/Src Middlewares USB_HOST game platform/stm32 \( -name '*.c' -o -name '*.s' \)) \
+        platform/app.c \
         Drivers/ioLibrary_Driver-master/Ethernet/wizchip_conf.c \
         Drivers/ioLibrary_Driver-master/Ethernet/socket.c \
-        Drivers/ioLibrary_Driver-master/Ethernet/W5500/w5500.c; do
+        Drivers/ioLibrary_Driver-master/Ethernet/W5500/w5500.c \
+        Drivers/ioLibrary_Driver-master/Internet/DHCP/dhcp.c; do
         obj="{{BUILD}}/${src%.*}.o"
         mkdir -p "$(dirname "$obj")"
         echo "CC  $src"

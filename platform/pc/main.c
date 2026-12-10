@@ -2,7 +2,7 @@
  * PC platform backend: SDL2 window + keyboard, 60 fps pacing.
  * The portable game loop (platform/app.c) drives everything else.
  *
- * Controls: P1 WASD + E, P2 arrows + Right Shift,
+ * Controls: P1 WASD + E, P2 arrows + Space,
  * Enter starts, Esc quits.
  */
 #include <SDL.h>
@@ -54,7 +54,7 @@ static const struct { SDL_Keycode key; Btn btn; int player; } KEYMAP[] = {
     {SDLK_s, BTN_DOWN, 1},        {SDLK_DOWN, BTN_DOWN, 2},
     {SDLK_a, BTN_LEFT, 1},        {SDLK_LEFT, BTN_LEFT, 2},
     {SDLK_d, BTN_RIGHT, 1},       {SDLK_RIGHT, BTN_RIGHT, 2},
-    {SDLK_e, BTN_A, 1},           {SDLK_RSHIFT, BTN_A, 2},
+    {SDLK_e, BTN_A, 1},           {SDLK_SPACE, BTN_A, 2},
     {SDLK_RETURN, BTN_START, 1},
 };
 

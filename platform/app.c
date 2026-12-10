@@ -5,6 +5,10 @@
  */
 #include "platform.h"
 
+#ifdef STM32F429xx
+#include "stm32/multiplayer.h"
+#endif
+
 #include <string.h>
 
 int app_main(void) {
@@ -13,6 +17,9 @@ int app_main(void) {
     memset(&in, 0, sizeof in);
 
     game_init(plat_seed());
+#ifdef STM32F429xx
+    multiplayer_init();
+#endif
 
     uint32_t prev_ms = plat_now_ms();
     uint32_t acc = 0;
@@ -35,7 +42,10 @@ int app_main(void) {
         }
 
         while (acc >= GAME_TICK_MS) {
-            game_update(&in);
+#ifdef STM32F429xx
+            if (!multiplayer_update(&in, now))
+#endif
+                game_update(&in);
             memset(in.pressed, 0, sizeof in.pressed);
             memset(in.pressed2, 0, sizeof in.pressed2);
             acc -= GAME_TICK_MS;

@@ -12,11 +12,15 @@
 #define START_LIVES 3
 
 typedef enum { T_EMPTY, T_HARD, T_SOFT } Tile;
-typedef enum { ST_MENU, ST_PLAY, ST_LOSE, ST_RESULT } GameState;
+typedef enum {
+    ST_MENU, ST_PLAY, ST_LOSE, ST_RESULT,
+    ST_NET_WAIT, ST_NET_INVITE, ST_NET_RECONNECT
+} GameState;
 
 typedef struct {
     float x, y;
     int alive;
+    int move_timer;
 } Player;
 
 typedef struct {
@@ -36,3 +40,14 @@ typedef struct {
 } Game;
 
 const Game *game_state(void);
+void game_net_enable(int enabled);
+int game_net_enabled(void);
+void game_net_invite(void);
+void game_net_wait(void);
+void game_net_start(void);
+void game_net_menu(void);
+void game_net_reconnect(void);
+void game_net_resume(void);
+void game_net_set_state(const Game *state);
+void game_net_note(const char *text);
+const char *game_net_note_text(void);

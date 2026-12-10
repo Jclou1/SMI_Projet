@@ -11,6 +11,7 @@
 #include "stdint.h"
 
 void Affichage_Init(void);
+void Affichage_EcrireCaractere(uint8_t caractere);
 void Affichage_TraiterOctet(uint8_t octet);
 void Affichage_TerminerReception(void);
 

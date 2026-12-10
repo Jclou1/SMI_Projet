@@ -153,11 +153,41 @@ static void draw_menu(Framebuffer *fb) {
                   g->selected_players == 1 ? C_FLAME : C_TEXT_DIM, 2);
     text_centered(fb, 154, g->selected_players == 2 ? "> 2 PLAYERS" : "  2 PLAYERS",
                   g->selected_players == 2 ? C_FLAME : C_TEXT_DIM, 2);
+    if (game_net_enabled())
+        text_centered(fb, 176, g->selected_players == 3 ? "> MULTIPLAYER" : "  MULTIPLAYER",
+                      g->selected_players == 3 ? C_FLAME : C_TEXT_DIM, 2);
 
     text_centered(fb, 208, "W/S : SELECT   ENTER : START", C_TEXT_DIM, 1);
     text_centered(fb, 232, "P1 WASD : MOVE   E : BOMB", C_TEXT_DIM, 1);
-    text_centered(fb, 244, "P2 ARROWS : MOVE   RSHIFT : BOMB", C_TEXT_DIM, 1);
+    text_centered(fb, 244, "P2 ARROWS : MOVE   SPACE : BOMB", C_TEXT_DIM, 1);
     text_centered(fb, 268, "ESC : QUIT", C_TEXT_DIM, 1);
+}
+
+static void draw_net_screen(Framebuffer *fb) {
+    const Game *g = game_state();
+
+    fb_clear(fb, C_BG);
+    text_centered(fb, 70, "MULTIPLAYER", C_FLAME, 2);
+    if (g->state == ST_NET_INVITE) {
+        text_centered(fb, 130, "GAME INVITATION", C_TEXT, 2);
+        text_centered(fb, 180, "ENTER : ACCEPT", C_TEXT, 1);
+        text_centered(fb, 198, "B : DECLINE", C_TEXT, 1);
+    } else {
+        text_centered(fb, 130, "WAITING FOR PLAYER", C_TEXT, 2);
+        text_centered(fb, 190, "ENTER / B : CANCEL", C_TEXT, 1);
+        if (game_net_note_text()[0])
+            text_centered(fb, 214, game_net_note_text(), C_TEXT_DIM, 1);
+    }
+}
+
+static void draw_reconnect(Framebuffer *fb, int oy) {
+    int box_w = 192, box_h = 68;
+    int bx = (fb->w - box_w) / 2, by = oy + (ROWS * TILE - box_h) / 2;
+    fb_rect(fb, bx, by, box_w, box_h, C_HUD_BG);
+    fb_rect_outline(fb, bx, by, box_w, box_h, C_TEXT);
+    text_centered(fb, by + 10, "RECONNECTING", C_TEXT, 2);
+    text_centered(fb, by + 36, "CONNECTION LOST", C_TEXT_DIM, 1);
+    text_centered(fb, by + 52, "B : CANCEL", C_FLAME, 1);
 }
 
 void game_render(Framebuffer *fb) {
@@ -165,6 +195,10 @@ void game_render(Framebuffer *fb) {
 
     if (g->state == ST_MENU) {
         draw_menu(fb);
+        return;
+    }
+    if (g->state == ST_NET_WAIT || g->state == ST_NET_INVITE) {
+        draw_net_screen(fb);
         return;
     }
 
@@ -180,4 +214,6 @@ void game_render(Framebuffer *fb) {
 
     if (g->state == ST_LOSE || g->state == ST_RESULT)
         draw_end_screen(fb, HUD_H);
+    else if (g->state == ST_NET_RECONNECT)
+        draw_reconnect(fb, HUD_H);
 }

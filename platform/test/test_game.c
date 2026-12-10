@@ -29,14 +29,13 @@ int main(void) {
     memset(&in, 0, sizeof in);
     assert(game_state()->state == ST_PLAY);
 
-    /* walls stop the player: spawn (1,1) cell center is at x=24,
-     * the left border wall stops the hitbox around x=22 */
+    /* walls stop the player at the spawn (1,1) cell center */
     for (int i = 0; i < 120; i++) {
         in.held[BTN_LEFT] = 1;
         game_update(&in);
         memset(&in, 0, sizeof in);
     }
-    assert(game_state()->pl.x > 21.5f && game_state()->pl.x < 23.0f);
+    assert(game_state()->pl.x == 24.0f);
 
     /* walking right moves freely */
     for (int i = 0; i < 30; i++) {
