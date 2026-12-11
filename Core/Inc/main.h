@@ -59,16 +59,16 @@ char Numpad_ReadKey(void);
 /* USER CODE END EFP */
 
 /* Private defines -----------------------------------------------------------*/
-#define NumPadR1_Pin GPIO_PIN_8
+#define NumPadR1_Pin GPIO_PIN_3
 #define NumPadR1_GPIO_Port GPIOC
-#define NumPadR2_Pin GPIO_PIN_11
+#define NumPadR2_Pin GPIO_PIN_13
 #define NumPadR2_GPIO_Port GPIOC
-#define NumPadR3_Pin GPIO_PIN_12
-#define NumPadR3_GPIO_Port GPIOC
-#define NumPadR4_Pin GPIO_PIN_7
-#define NumPadR4_GPIO_Port GPIOB
-#define NumPadC1_Pin GPIO_PIN_4
-#define NumPadC1_GPIO_Port GPIOB
+#define NumPadR3_Pin GPIO_PIN_6
+#define NumPadR3_GPIO_Port GPIOF
+#define NumPadR4_Pin GPIO_PIN_9
+#define NumPadR4_GPIO_Port GPIOG
+#define NumPadC1_Pin GPIO_PIN_5
+#define NumPadC1_GPIO_Port GPIOA
 #define PC14_OSC32_IN_Pin GPIO_PIN_14
 #define PC14_OSC32_IN_GPIO_Port GPIOC
 #define PC15_OSC32_OUT_Pin GPIO_PIN_15
@@ -187,10 +187,10 @@ char Numpad_ReadKey(void);
 #define D0_GPIO_Port GPIOD
 #define D1_Pin GPIO_PIN_15
 #define D1_GPIO_Port GPIOD
-#define NumPadC2_Pin GPIO_PIN_2
-#define NumPadC2_GPIO_Port GPIOG
-#define NumPadC3_Pin GPIO_PIN_3
-#define NumPadC3_GPIO_Port GPIOG
+#define NumPadC2_Pin GPIO_PIN_3
+#define NumPadC2_GPIO_Port GPIOB
+#define NumPadC3_Pin GPIO_PIN_4
+#define NumPadC3_GPIO_Port GPIOD
 #define BA0_Pin GPIO_PIN_4
 #define BA0_GPIO_Port GPIOG
 #define BA1_Pin GPIO_PIN_5

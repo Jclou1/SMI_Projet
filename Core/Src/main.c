@@ -695,8 +695,9 @@ static void MX_GPIO_Init(void)
   __HAL_RCC_GPIOD_CLK_ENABLE();
 
   /*Configure GPIO pin Output Level */
-  HAL_GPIO_WritePin(GPIOC, NumPadR1_Pin|NumPadR2_Pin|NumPadR3_Pin, GPIO_PIN_SET);
-  HAL_GPIO_WritePin(NumPadR4_GPIO_Port, NumPadR4_Pin, GPIO_PIN_SET);
+  HAL_GPIO_WritePin(GPIOC, NumPadR1_Pin|NumPadR2_Pin, GPIO_PIN_SET);
+  HAL_GPIO_WritePin(GPIOF, NumPadR3_Pin, GPIO_PIN_SET);
+  HAL_GPIO_WritePin(GPIOG, NumPadR4_Pin, GPIO_PIN_SET);
 
   /*Configure GPIO pin Output Level */
   HAL_GPIO_WritePin(GPIOC, NCS_MEMS_SPI_Pin|CSX_Pin|OTG_FS_PSO_Pin, GPIO_PIN_RESET);
@@ -711,11 +712,13 @@ static void MX_GPIO_Init(void)
   HAL_GPIO_WritePin(GPIOG, LD3_Pin|LD4_Pin, GPIO_PIN_RESET);
 
   /*Configure GPIO pins : NumPadR1_Pin NumPadR2_Pin NumPadR3_Pin NumPadR4_Pin */
-  GPIO_InitStruct.Pin = NumPadR1_Pin|NumPadR2_Pin|NumPadR3_Pin;
+  GPIO_InitStruct.Pin = NumPadR1_Pin|NumPadR2_Pin;
   GPIO_InitStruct.Mode = GPIO_MODE_OUTPUT_PP;
   GPIO_InitStruct.Pull = GPIO_NOPULL;
   GPIO_InitStruct.Speed = GPIO_SPEED_FREQ_LOW;
   HAL_GPIO_Init(GPIOC, &GPIO_InitStruct);
+  GPIO_InitStruct.Pin = NumPadR3_Pin;
+  HAL_GPIO_Init(NumPadR3_GPIO_Port, &GPIO_InitStruct);
   GPIO_InitStruct.Pin = NumPadR4_Pin;
   HAL_GPIO_Init(NumPadR4_GPIO_Port, &GPIO_InitStruct);
 
@@ -771,10 +774,12 @@ static void MX_GPIO_Init(void)
   HAL_GPIO_Init(GPIOD, &GPIO_InitStruct);
 
   /*Configure GPIO pins : NumPadC2_Pin NumPadC3_Pin */
-  GPIO_InitStruct.Pin = NumPadC2_Pin|NumPadC3_Pin;
+  GPIO_InitStruct.Pin = NumPadC2_Pin;
   GPIO_InitStruct.Mode = GPIO_MODE_INPUT;
   GPIO_InitStruct.Pull = GPIO_PULLUP;
-  HAL_GPIO_Init(GPIOG, &GPIO_InitStruct);
+  HAL_GPIO_Init(NumPadC2_GPIO_Port, &GPIO_InitStruct);
+  GPIO_InitStruct.Pin = NumPadC3_Pin;
+  HAL_GPIO_Init(NumPadC3_GPIO_Port, &GPIO_InitStruct);
 
   /*Configure GPIO pins : LD3_Pin LD4_Pin */
   GPIO_InitStruct.Pin = LD3_Pin|LD4_Pin;
