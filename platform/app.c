@@ -23,6 +23,10 @@ int app_main(void) {
 
     uint32_t prev_ms = plat_now_ms();
     uint32_t acc = 0;
+#ifdef STM32F429xx
+    uint32_t last_present = prev_ms - GAME_TICK_MS;
+    int redraw = 1;
+#endif
 
     while (!plat_should_quit()) {
         uint32_t now = plat_now_ms();
@@ -39,17 +43,35 @@ int app_main(void) {
             for (int p = 0; p < MAX_PLAYERS; p++)
                 in.pressed[p][i] |= polled.pressed[p][i];
 
+#ifdef STM32F429xx
+        multiplayer_poll(now);
+#endif
         while (acc >= GAME_TICK_MS) {
 #ifdef STM32F429xx
-            if (!multiplayer_update(&in, now))
+            MultiplayerStep step = multiplayer_update(&in, now);
+            if (step == MULTIPLAYER_WAITING) {
+                memset(in.pressed, 0, sizeof in.pressed);
+                break;
+            }
+            redraw = 1;
+            if (step == MULTIPLAYER_LOCAL)
 #endif
                 game_update(&in);
             memset(in.pressed, 0, sizeof in.pressed);
             acc -= GAME_TICK_MS;
         }
 
-        game_render(fb);
-        plat_present(fb);
+#ifdef STM32F429xx
+        if (redraw && now - last_present >= GAME_TICK_MS / 2)
+#endif
+        {
+            game_render(fb);
+            plat_present(fb);
+#ifdef STM32F429xx
+            last_present = plat_now_ms();
+            redraw = 0;
+#endif
+        }
         plat_yield();
     }
     return 0;

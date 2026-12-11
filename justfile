@@ -63,7 +63,11 @@ build:
         obj="{{BUILD}}/${src%.*}.o"
         mkdir -p "$(dirname "$obj")"
         echo "CC  $src"
-        {{CC}} -c "$src" -o "$obj" {{CFLAGS}}
+        opt=()
+        case "$src" in
+            game/*) opt=(-O2) ;;
+        esac
+        {{CC}} -c "$src" -o "$obj" {{CFLAGS}} "${opt[@]}"
         OBJS="$OBJS $obj"
     done
     echo "LD  {{ELF}}"

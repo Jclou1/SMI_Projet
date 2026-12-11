@@ -202,16 +202,6 @@ static void draw_net_screen(Framebuffer *fb) {
     }
 }
 
-static void draw_reconnect(Framebuffer *fb, int oy) {
-    int box_w = 192, box_h = 68;
-    int bx = (fb->w - box_w) / 2, by = oy + (ROWS * TILE - box_h) / 2;
-    fb_rect(fb, bx, by, box_w, box_h, C_HUD_BG);
-    fb_rect_outline(fb, bx, by, box_w, box_h, C_TEXT);
-    text_centered(fb, by + 10, "RECONNECTING", C_TEXT, 2);
-    text_centered(fb, by + 36, "CONNECTION LOST", C_TEXT_DIM, 1);
-    text_centered(fb, by + 52, "B : CANCEL", C_FLAME, 1);
-}
-
 void game_render(Framebuffer *fb) {
     const Game *g = game_state();
 
@@ -236,6 +226,4 @@ void game_render(Framebuffer *fb) {
 
     if (g->state == ST_LOSE || g->state == ST_RESULT)
         draw_end_screen(fb, HUD_H);
-    else if (g->state == ST_NET_RECONNECT)
-        draw_reconnect(fb, HUD_H);
 }

@@ -147,6 +147,14 @@ The game owns UART5 and the LCD while running. `just monitor` targets
 USART1, not UART5.
 
 ### Ethernet:
+
+All boards in a match must use the same firmware. The host shares a seed to
+set up the arena, then relays button inputs for each numbered game tick. Every
+board simulates movement, bombs, and scoring locally. All players schedule
+input three ticks ahead; if an input is missing, the shared simulation waits
+rather than letting the host act early. Losing a board ends the match for the
+remaining players; start a new lobby to play again.
+
 | Ethernet/SPI adpator pin | STM32 dev kit pin | Wire Color |
 | ------------------------ | ----------------- | ---------- |
 | INT                      | PD4 (GPIO)        | GREEN      |

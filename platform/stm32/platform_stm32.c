@@ -117,7 +117,7 @@ void plat_present(Framebuffer *f) {
                 ? (uint16_t *)FRAMEBUFFER_BACK : (uint16_t *)FRAMEBUFFER_FRONT;
 }
 
-void plat_yield(void) { osDelay(GAME_TICK_MS); }
+void plat_yield(void) { osDelay(1); }
 
 static void direction(Input *in, int player, Btn btn, uint32_t now) {
     if (!direction_active[player][btn] ||

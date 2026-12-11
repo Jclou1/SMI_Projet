@@ -16,7 +16,7 @@
 typedef enum { T_EMPTY, T_HARD, T_SOFT } Tile;
 typedef enum {
     ST_MENU, ST_PLAY, ST_LOSE, ST_RESULT,
-    ST_NET_WAIT, ST_NET_HOST, ST_NET_RECONNECT
+    ST_NET_WAIT, ST_NET_HOST
 } GameState;
 
 typedef struct {
@@ -44,10 +44,7 @@ void game_net_enable(int enabled);
 int game_net_enabled(void);
 void game_net_wait(void);
 void game_net_host(void);
-void game_net_start(int players);
+void game_net_start(int players, uint32_t seed);
 void game_net_menu(void);
-void game_net_reconnect(void);
-void game_net_resume(void);
-void game_net_set_state(const Game *state);
 void game_net_note(const char *text);
 const char *game_net_note_text(void);

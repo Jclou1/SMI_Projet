@@ -21,7 +21,6 @@ _Static_assert(BOMB_FUSE_TICKS <= UINT8_MAX, "fuse must fit the per-cell bomb by
 
 static Game g;
 static int net_enabled;
-static GameState net_resume_state;
 static char net_note[21];
 
 const Game *game_state(void) { return &g; }
@@ -175,7 +174,6 @@ static void gen_board(void) {
 void game_init(uint32_t seed) {
     memset(&g, 0, sizeof g);
     net_enabled = 0;
-    net_resume_state = ST_PLAY;
     g.rng = seed | 1;
     g.state = ST_MENU;
     g.selected_players = 1;
@@ -185,31 +183,19 @@ void game_net_wait(void) { g.state = ST_NET_WAIT; }
 
 void game_net_host(void) { g.state = ST_NET_HOST; }
 
-void game_net_start(int players) {
+void game_net_start(int players, uint32_t seed) {
     if (players < 1)
         players = 1;
     if (players > MAX_PLAYERS)
         players = MAX_PLAYERS;
+    g.rng = seed | 1u;
+    g.anim_ticks = 0;
     g.player_count = players;
     gen_board();
     g.state = ST_PLAY;
 }
 
 void game_net_menu(void) { g.state = ST_MENU; }
-
-void game_net_reconnect(void) {
-    if (g.state != ST_NET_RECONNECT) {
-        net_resume_state = g.state;
-        g.state = ST_NET_RECONNECT;
-    }
-}
-
-void game_net_resume(void) {
-    if (g.state == ST_NET_RECONNECT)
-        g.state = net_resume_state;
-}
-
-void game_net_set_state(const Game *state) { g = *state; }
 
 void game_net_note(const char *text) {
     unsigned i;
@@ -278,7 +264,6 @@ void game_update(const Input *in) {
         break;
     case ST_NET_WAIT:
     case ST_NET_HOST:
-    case ST_NET_RECONNECT:
         break;
     }
 }
