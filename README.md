@@ -137,7 +137,7 @@ use standard ANSI arrow-key sequences.
 
 The keypad uses 2/8/4/6 for directions, 5 for a bomb, # for Start and * to
 return to the menu. On the guitar, strum up/down moves up/down, yellow/blue
-move left/right, green places a bomb, orange is Start and red returns to the
+move left/right, green places a bomb, red is Start and orange returns to the
 menu. These devices control the local player in Ethernet multiplayer.
 
 Serial terminals do not send key releases. Each direction lasts 200 ms after
