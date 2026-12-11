@@ -6,80 +6,47 @@
  */
 
 
-#include "stm32f4xx.h"
+#include "main.h"
 #include "uart.h"
+#include "gpio.h"
 #include "macros_utiles.h"
-#include "lcd_driver.h"
-#define Taille_FIFO 128
+#define Taille_FIFO 4096
 
 static volatile uint8_t fifo[Taille_FIFO];
 
 static volatile uint32_t tete = 0;
 static volatile uint32_t queue = 0;
 
-//Le handler de l'interruption
+void UART5_Config(uint32_t baudrate)
+{
+	__HAL_RCC_GPIOD_CLK_ENABLE();
+	__HAL_RCC_UART5_CLK_ENABLE();
+	GPIO_ConfigAlternateWrap(GPIOD, 2, 8);
 
-void UART5_IRQHandler(void){
-	/*
-	GPIOG->BSRRL = BIT13; //Debut led on
+	UART5_InitFIFO();
+	UART5->CR1 = 0;
+	UART5->CR2 = 0;
+	UART5->CR3 = 0;
+	UART5->BRR = (HAL_RCC_GetPCLK1Freq() + baudrate / 2u) / baudrate;
+	NVIC_SetPriority(UART5_IRQn, 5);
+	NVIC_EnableIRQ(UART5_IRQn);
+	UART5->CR1 = USART_CR1_UE | USART_CR1_M | USART_CR1_PCE |
+	             USART_CR1_RXNEIE | USART_CR1_RE;
+}
+
+void UART5_IRQHandler(void)
+{
 	uint32_t status = UART5->SR;
 
-	if (status & (BIT5 | BIT3)){
-		uint8_t octet = (uint8_t)(UART5->DR & 0x000000FF);
+	if (status & (USART_SR_RXNE | USART_SR_ORE | USART_SR_NE | USART_SR_FE | USART_SR_PE)) {
+		uint8_t octet = (uint8_t)UART5->DR;
 
-		//Explications
-
-		if ((status & BIT5) && !(status & (BIT0 | BIT1 | BIT2))) {
+		if ((status & USART_SR_RXNE) && !(status & (USART_SR_NE | USART_SR_FE | USART_SR_PE))) {
 			uint32_t prochaineTete = (tete + 1u) % Taille_FIFO;
 
 			if (prochaineTete != queue) {
 				fifo[tete] = octet;
 				tete = prochaineTete;
-			}
-			for (volatile uint32_t i = 0; i < 520; i++) {
-			}
-		}
-	}
-	GPIOG->BSRRH = BIT13; //Fin led off
-	*/
-
-	static uint16_t x = 0;
-	static uint16_t y = 0;
-	uint32_t status = UART5->SR;
-
-	if (status & (BIT5 | BIT3)) {
-		uint8_t octet = (uint8_t)(UART5->DR & 0x000000FF);
-
-		if ((status & BIT5) && !(status & (BIT0 | BIT1 | BIT2))) {
-			if (octet == '\r') {
-	                x = 0;
-	            }
-			else if (octet == '\n') {
-	                y += 16;
-	                if (y >= 320) {
-	                    y = 0;
-	                }
-	            }
-			else if (octet >= 32 && octet <= 126) {
-				//Skip une ligne si depasssement
-				if (x + 11 > 240) {
-					x = 0;
-					y += 16;
-				}
-
-				//Retour au tp si depass
-				if (y >= 320) {
-					y = 0;
-				}
-
-				//Mesurer LCD_Writechar
-				GPIOG->BSRR = (uint32_t)BIT13;; //Led On
-
-				LCD_WriteChar(octet, 0x0000, 0xFFFF, x, y);
-
-				GPIOG->BSRR = ((uint32_t)BIT13 << 16); //Led off
-
-				x += 11;
 			}
 		}
 	}

@@ -23,11 +23,12 @@ INCS := "-ICore/Inc \
 -IMiddlewares/Third_Party/FreeRTOS/Source/CMSIS_RTOS_V2 \
 -IMiddlewares/Third_Party/FreeRTOS/Source/portable/GCC/ARM_CM4F \
 -IMiddlewares/ST/STM32_USB_Host_Library/Core/Inc \
--IMiddlewares/ST/STM32_USB_Host_Library/Class/CDC/Inc \
+-IMiddlewares/ST/STM32_USB_Host_Library/Class/HID/Inc \
 -IDrivers/CMSIS/Device/ST/STM32F4xx/Include \
 -IDrivers/CMSIS/Include \
 -IDrivers/ioLibrary_Driver-master/Ethernet \
 -IDrivers/ioLibrary_Driver-master/Ethernet/W5500 \
+-IDrivers/ioLibrary_Driver-master/Internet/DHCP \
 -Igame \
 -Iplatform"
 
@@ -53,16 +54,20 @@ build:
     set -euo pipefail
     mkdir -p {{BUILD}}
     OBJS=""
-    for src in $(find Core Drivers/STM32F4xx_HAL_Driver/Src Middlewares USB_HOST \( -name '*.c' -o -name '*.s' \)) \
+    for src in $(find Core Drivers/STM32F4xx_HAL_Driver/Src Middlewares USB_HOST game platform/stm32 \( -name '*.c' -o -name '*.s' \)) \
+        platform/app.c \
         Drivers/ioLibrary_Driver-master/Ethernet/wizchip_conf.c \
         Drivers/ioLibrary_Driver-master/Ethernet/socket.c \
-        Drivers/ioLibrary_Driver-master/Ethernet/W5500/w5500.c; do
+        Drivers/ioLibrary_Driver-master/Ethernet/W5500/w5500.c \
+        Drivers/ioLibrary_Driver-master/Internet/DHCP/dhcp.c; do
         obj="{{BUILD}}/${src%.*}.o"
-        if [ ! -f "$obj" ] || [ "$src" -nt "$obj" ]; then
-            mkdir -p "$(dirname "$obj")"
-            echo "CC  $src"
-            {{CC}} -c "$src" -o "$obj" {{CFLAGS}}
-        fi
+        mkdir -p "$(dirname "$obj")"
+        echo "CC  $src"
+        opt=()
+        case "$src" in
+            game/*) opt=(-O2) ;;
+        esac
+        {{CC}} -c "$src" -o "$obj" {{CFLAGS}} "${opt[@]}"
         OBJS="$OBJS $obj"
     done
     echo "LD  {{ELF}}"
@@ -106,11 +111,19 @@ clean:
 PC_DIR := "platform/pc"
 
 # Build the PC version (SDL2). The nix shell provides the SDL2 dev files.
-pc-build:
+nix-build:
     nix-shell {{PC_DIR}}/shell.nix --run 'make -C {{PC_DIR}}'
 
 # Build and run the PC version in a window
-pc-run: pc-build
+nix-run: nix-build
+    ./{{PC_DIR}}/bomber
+
+# Build the PC version using the system SDL2 development files
+linux-build:
+    make -C {{PC_DIR}}
+
+# Build and run the PC version on Linux
+linux-run: linux-build
     ./{{PC_DIR}}/bomber
 
 # Headless test of the portable game core (no SDL, no hardware)

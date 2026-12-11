@@ -20,7 +20,6 @@
 #include "main.h"
 #include "cmsis_os.h"
 #include "usb_host.h"
-#include "wizchip_conf.h"
 
 /* Private includes ----------------------------------------------------------*/
 /* USER CODE BEGIN Includes */
@@ -29,11 +28,13 @@
 #include "lcd_driver.h"
 #include "spi.h"
 #include "ethernet.h"
-#include "socket.h"
 #include "usb_host.h"
 #include "usbh_hid_guitar.h"
 #include "guitar.h"
 #include "numpad.h"
+#include "uart.h"
+#include "platform.h"
+#include "stm32/multiplayer_net.h"
 extern ApplicationTypeDef Appli_state;
 
 /* USER CODE END Includes */
@@ -91,14 +92,6 @@ const osMutexAttr_t BlinkTurnMutex_attributes = {
   .name = "BlinkTurnMutex"
 };
 
-osMutexId_t EthernetTaskHandle;
-const osThreadAttr_t ethernetTask_attributes = {
-    .name = "ethernetTask",
-    .stack_size = 1024 * 4,
-    .priority = (osPriority_t) osPriorityNormal,
-};
-
-
 osThreadId_t GuitarTaskHandle;
 const osThreadAttr_t GuitarTask_attributes = {
     .name = "GuitarTask",
@@ -113,7 +106,12 @@ const osThreadAttr_t NumpadTask_attributes = {
     .priority = osPriorityNormal
 };
 /* USER CODE BEGIN PV */
-
+osThreadId_t GameTaskHandle;
+const osThreadAttr_t GameTask_attributes = {
+    .name = "GameTask",
+    .stack_size = 4096,
+    .priority = osPriorityNormal
+};
 /* USER CODE END PV */
 
 /* Private function prototypes -----------------------------------------------*/
@@ -130,7 +128,7 @@ static void MX_USART1_UART_Init(void);
 void StartBlinkGreenTask(void *argument);
 void StartBlinkRedTask(void *argument);
 void StartNumpadTask(void *argument);
-void EthernetTask(void *argument);
+void STM32_InputInit(void);
 
 /* USER CODE BEGIN PFP */
 
@@ -138,7 +136,12 @@ void EthernetTask(void *argument);
 
 /* Private user code ---------------------------------------------------------*/
 /* USER CODE BEGIN 0 */
-
+void StartGameTask(void *argument)
+{
+  (void)argument;
+  app_main();
+  osThreadExit();
+}
 /* USER CODE END 0 */
 
 /**
@@ -217,24 +220,26 @@ int main(void)
   blinkRedTaskHandle = osThreadNew(StartBlinkRedTask, NULL, &blinkRedTask_attributes);
 
 
-  /* creation of internet task */
-  EthernetTaskHandle = osThreadNew(EthernetTask, NULL, &ethernetTask_attributes);
-
   //Init
   SPI_InitLCD();
   LCD_InitGPIO();
   LCD_InitSerialInterface();
   Affichage_Init();
+  STM32_InputInit();
   GuitarTaskHandle = osThreadNew(StartGuitarTask, NULL, &GuitarTask_attributes);
-  //Guitar_SetGameCallback(Jeu_GererGuitare);
-  Guitar_SetDisplayEnabled(0U); //0 pour enlever l'affichage debug
-
   NumpadTaskHandle = osThreadNew(StartNumpadTask, NULL, &NumpadTask_attributes);
-  //Numpad_SetGameCallback(Jeu_TraiterTouche);
-  Numpad_SetDisplayEnabled(1U); //0 pour enlever l'affichage debug
+  if (GuitarTaskHandle == NULL || NumpadTaskHandle == NULL)
+  {
+    Error_Handler();
+  }
 
   /* USER CODE BEGIN RTOS_THREADS */
-  /* add threads, ... */
+  UART5_Config(115200U);
+  GameTaskHandle = osThreadNew(StartGameTask, NULL, &GameTask_attributes);
+  if (GameTaskHandle == NULL)
+  {
+    Error_Handler();
+  }
   /* USER CODE END RTOS_THREADS */
 
   /* USER CODE BEGIN RTOS_EVENTS */
@@ -690,7 +695,8 @@ static void MX_GPIO_Init(void)
   __HAL_RCC_GPIOD_CLK_ENABLE();
 
   /*Configure GPIO pin Output Level */
-  HAL_GPIO_WritePin(GPIOE, NumPadR1_Pin|NumPadR2_Pin|NumPadR3_Pin|NumPadR4_Pin, GPIO_PIN_RESET);
+  HAL_GPIO_WritePin(GPIOC, NumPadR1_Pin|NumPadR2_Pin|NumPadR3_Pin, GPIO_PIN_SET);
+  HAL_GPIO_WritePin(NumPadR4_GPIO_Port, NumPadR4_Pin, GPIO_PIN_SET);
 
   /*Configure GPIO pin Output Level */
   HAL_GPIO_WritePin(GPIOC, NCS_MEMS_SPI_Pin|CSX_Pin|OTG_FS_PSO_Pin, GPIO_PIN_RESET);
@@ -705,11 +711,13 @@ static void MX_GPIO_Init(void)
   HAL_GPIO_WritePin(GPIOG, LD3_Pin|LD4_Pin, GPIO_PIN_RESET);
 
   /*Configure GPIO pins : NumPadR1_Pin NumPadR2_Pin NumPadR3_Pin NumPadR4_Pin */
-  GPIO_InitStruct.Pin = NumPadR1_Pin|NumPadR2_Pin|NumPadR3_Pin|NumPadR4_Pin;
+  GPIO_InitStruct.Pin = NumPadR1_Pin|NumPadR2_Pin|NumPadR3_Pin;
   GPIO_InitStruct.Mode = GPIO_MODE_OUTPUT_PP;
   GPIO_InitStruct.Pull = GPIO_NOPULL;
   GPIO_InitStruct.Speed = GPIO_SPEED_FREQ_LOW;
-  HAL_GPIO_Init(GPIOE, &GPIO_InitStruct);
+  HAL_GPIO_Init(GPIOC, &GPIO_InitStruct);
+  GPIO_InitStruct.Pin = NumPadR4_Pin;
+  HAL_GPIO_Init(NumPadR4_GPIO_Port, &GPIO_InitStruct);
 
   /*Configure GPIO pin : NumPadC1_Pin */
   GPIO_InitStruct.Pin = NumPadC1_Pin;
@@ -835,29 +843,6 @@ void StartBlinkRedTask(void *argument)
   /* USER CODE END StartBlinkRedTask */
 }
 
-void EthernetTask(void *argument)
-{
-    uint8_t destination_ip[4] = {192, 168, 0, 173};
-    char message[] = "Hello from STM32!\n";
-
-    // Wait until Ethernet initialization is complete.
-    osDelay(100);
-
-    // Open TCP socket 0.
-    socket(0, Sn_MR_TCP, 5000, 0);
-
-    // Connect to your PC.
-    int8_t result = connect(0, destination_ip, 5000);
-
-    if (result == SOCK_OK) {
-        send(0, (uint8_t*)message, sizeof(message) - 1);
-    }
-
-    while (1) {
-        osDelay(1000);
-    }
-}
-
 /**
   * @brief  Period elapsed callback in non blocking mode
   * @note   This function is called  when TIM6 interrupt took place, inside
@@ -876,7 +861,8 @@ void HAL_TIM_PeriodElapsedCallback(TIM_HandleTypeDef *htim)
     HAL_IncTick();
   }
   /* USER CODE BEGIN Callback 1 */
-
+  if (htim->Instance == TIM6)
+    multiplayer_net_1ms_tick();
   /* USER CODE END Callback 1 */
 }
 

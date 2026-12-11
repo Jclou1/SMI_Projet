@@ -34,14 +34,18 @@ static void Affichage_LigneSuivante(void)
     }
 }
 
-static void Affichage_EcrireCaractere(uint8_t caractere)
+void Affichage_EcrireCaractere(uint8_t caractere)
 {
     if (caractere == '\r') {
         colonne = 0;
         return;
     }
     if (caractere == '\n') {
+        colonne = 0;
         Affichage_LigneSuivante();
+        return;
+    }
+    if (caractere < 32 || caractere > 126) {
         return;
     }
     if (colonne >= COLONNES) {
