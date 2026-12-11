@@ -57,10 +57,10 @@ static void guitar_input(GuitarEventType_t event, uint8_t frets,
     if (frets & GUITAR_FRET_BLUE) held |= 1u << BTN_RIGHT;
     if (event == GUITAR_EVENT_FRET_PRESSED) {
         if (changed_frets & GUITAR_FRET_GREEN) pressed |= 1u << BTN_A;
-        if (changed_frets & GUITAR_FRET_RED) pressed |= 1u << BTN_B;
+        if (changed_frets & GUITAR_FRET_RED) pressed |= 1u << BTN_START;
         if (changed_frets & GUITAR_FRET_YELLOW) pressed |= 1u << BTN_LEFT;
         if (changed_frets & GUITAR_FRET_BLUE) pressed |= 1u << BTN_RIGHT;
-        if (changed_frets & GUITAR_FRET_ORANGE) pressed |= 1u << BTN_START;
+        if (changed_frets & GUITAR_FRET_ORANGE) pressed |= 1u << BTN_B;
     } else if (event == GUITAR_EVENT_STRUM) {
         if (strum == GUITAR_STRUM_UP) pressed |= 1u << BTN_UP;
         if (strum == GUITAR_STRUM_DOWN) pressed |= 1u << BTN_DOWN;

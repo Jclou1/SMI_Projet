@@ -190,7 +190,7 @@ char Numpad_ReadKey(void);
 #define NumPadC2_Pin GPIO_PIN_3
 #define NumPadC2_GPIO_Port GPIOB
 #define NumPadC3_Pin GPIO_PIN_4
-#define NumPadC3_GPIO_Port GPIOD
+#define NumPadC3_GPIO_Port GPIOB
 #define BA0_Pin GPIO_PIN_4
 #define BA0_GPIO_Port GPIOG
 #define BA1_Pin GPIO_PIN_5
