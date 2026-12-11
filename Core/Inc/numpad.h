@@ -14,9 +14,6 @@ char Numpad_ReadKey(void);
 /* Callback de jeu appelée une fois quand une nouvelle touche est détectée. */
 void Numpad_SetGameCallback(NumpadGameCallback_t callback);
 
-/* L'affichage Affichage_TraiterOctet est activé par défaut. */
-void Numpad_SetDisplayEnabled(uint8_t enabled);
-
 /* Fonction de tâche FreeRTOS/CMSIS à passer à osThreadNew(). */
 void StartNumpadTask(void *argument);
 

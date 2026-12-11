@@ -1,7 +1,6 @@
 #include "numpad.h"
 #include "main.h"
 #include "cmsis_os.h"
-#include "affichage.h"
 #include <stdint.h>
 
 static GPIO_TypeDef * const row_ports[4] = {
@@ -32,16 +31,10 @@ static char candidate_key;
 static char stable_key;
 static uint8_t candidate_samples;
 static NumpadGameCallback_t game_callback;
-static volatile uint8_t display_enabled = 1U;
 
 void Numpad_SetGameCallback(NumpadGameCallback_t callback)
 {
   game_callback = callback;
-}
-
-void Numpad_SetDisplayEnabled(uint8_t enabled)
-{
-  display_enabled = (enabled != 0U) ? 1U : 0U;
 }
 
 static void Numpad_SetAllRows(GPIO_PinState state)
@@ -135,11 +128,6 @@ void StartNumpadTask(void *argument)
 
     if (key != '\0')
     {
-      if (display_enabled != 0U)
-      {
-        Affichage_TraiterOctet((uint8_t)key);
-      }
-
       //On call le game ici TODO
       if (game_callback != NULL)
       {

@@ -42,7 +42,4 @@ void StartGuitarTask(void *argument);
 /* À appeler avant osKernelStart() pour relier les événements au jeu. */
 void Guitar_SetGameCallback(GuitarGameCallback_t callback);
 
-/* L'affichage LCD est activé par défaut; passe 0 pour le désactiver. */
-void Guitar_SetDisplayEnabled(uint8_t enabled);
-
 #endif /* GUITAR_H */

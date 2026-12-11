@@ -77,7 +77,8 @@ PC controls:
 - In the menu, **W/S** selects one or two players and **Enter** starts.
 - Player 1: **WASD** moves and **E** drops a bomb.
 - Player 2: **arrow keys** move and **Space** drops a bomb.
-- **Enter** returns to the menu after a game; **Esc** quits.
+- **B** quits to the menu from a game or its result screen; **Enter** also
+  returns after a game. Close the window to quit the app.
 
 Two-player games on the PC are local versus matches. Each player has three lives;
 bombs can damage either player. The last player with lives remaining wins, or the
@@ -128,22 +129,21 @@ tio /dev/ttyUSB0 -b 115200 -d 8 -p even -s 1 -f none
 ```
 
 Use W/S to select a menu option, Enter to start or return, WASD/E to move and
-place bombs, and Q to cancel. In local two-player mode, arrow keys/Space control
-player 2. In Ethernet multiplayer each board uses WASD/E for its own player;
-arrow keys/Space do not control the remote player. Escape does not quit the
-firmware. The terminal must send keys immediately and use standard ANSI arrow-key
-sequences.
+place bombs, and Q to return to the menu. In local two-player mode,
+arrow keys/Space control player 2. In Ethernet multiplayer each board uses
+WASD/E for its own player; arrow keys/Space do not control the remote player.
+Escape does not quit the firmware. The terminal must send keys immediately and
+use standard ANSI arrow-key sequences.
 
-The keypad uses 2/8/4/6 for directions, 5 for a bomb, # for Start and * for
-Cancel. On the guitar, strum up/down moves up/down, yellow/blue move left/right,
-green places a bomb, orange is Start and red is Cancel. These devices control
-the local player in Ethernet multiplayer.
+The keypad uses 2/8/4/6 for directions, 5 for a bomb, # for Start and * to
+return to the menu. On the guitar, strum up/down moves up/down, yellow/blue
+move left/right, green places a bomb, orange is Start and red returns to the
+menu. These devices control the local player in Ethernet multiplayer.
 
 Serial terminals do not send key releases. Each direction lasts 200 ms after
 the last received character; keyboard repeat extends it. There may be a pause
 before repeat starts, and simultaneous movement keys may not repeat reliably.
-The game owns UART5 and the LCD while running; the existing UART text-display
-code remains in the project but its task is not started. `just monitor` targets
+The game owns UART5 and the LCD while running. `just monitor` targets
 USART1, not UART5.
 
 ### Ethernet:

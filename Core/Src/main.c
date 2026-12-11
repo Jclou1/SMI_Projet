@@ -106,12 +106,6 @@ const osThreadAttr_t NumpadTask_attributes = {
     .priority = osPriorityNormal
 };
 /* USER CODE BEGIN PV */
-osThreadId_t UartDisplayTaskHandle;
-const osThreadAttr_t UartDisplayTask_attributes = {
-    .name = "UartDisplayTask",
-    .stack_size = 1024,
-    .priority = osPriorityNormal
-};
 osThreadId_t GameTaskHandle;
 const osThreadAttr_t GameTask_attributes = {
     .name = "GameTask",
@@ -134,7 +128,6 @@ static void MX_USART1_UART_Init(void);
 void StartBlinkGreenTask(void *argument);
 void StartBlinkRedTask(void *argument);
 void StartNumpadTask(void *argument);
-void StartUartDisplayTask(void *argument);
 void STM32_InputInit(void);
 
 /* USER CODE BEGIN PFP */
@@ -148,24 +141,6 @@ void StartGameTask(void *argument)
   (void)argument;
   app_main();
   osThreadExit();
-}
-
-void StartUartDisplayTask(void *argument)
-{
-  uint8_t octet;
-  (void)argument;
-
-  for (;;)
-  {
-    if (UART5_LireOctet(&octet))
-    {
-      Affichage_EcrireCaractere(octet);
-    }
-    else
-    {
-      osDelay(1U);
-    }
-  }
 }
 /* USER CODE END 0 */
 
@@ -251,8 +226,6 @@ int main(void)
   LCD_InitSerialInterface();
   Affichage_Init();
   STM32_InputInit();
-  Guitar_SetDisplayEnabled(0U); //0 pour enlever l'affichage debug
-  Numpad_SetDisplayEnabled(0U); //0 pour enlever l'affichage debug
   GuitarTaskHandle = osThreadNew(StartGuitarTask, NULL, &GuitarTask_attributes);
   NumpadTaskHandle = osThreadNew(StartNumpadTask, NULL, &NumpadTask_attributes);
   if (GuitarTaskHandle == NULL || NumpadTaskHandle == NULL)

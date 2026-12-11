@@ -12,7 +12,7 @@
 #include "uart.h"
 #include "usbh_core.h"
 
-#define DIRECTION_HOLD_MS 200u
+#define DIRECTION_HOLD_MS 60u
 #define ESCAPE_TIMEOUT_MS 100u
 #define MAX_INPUT_BYTES 128u
 
@@ -156,7 +156,7 @@ static void input_byte(Input *in, uint8_t byte, uint32_t now) {
     case 'a': case 'A': direction(in, 0, BTN_LEFT, now); break;
     case 'd': case 'D': direction(in, 0, BTN_RIGHT, now); break;
     case 'e': case 'E': in->pressed[0][BTN_A] = 1; break;
-    case 'q': case 'Q': in->pressed[0][BTN_B] = 1; break;
+    case 'b': case 'B': in->pressed[0][BTN_B] = 1; break;
     case ' ': in->pressed[1][BTN_A] = 1; break;
     case '\r': case '\n': in->pressed[0][BTN_START] = 1; break;
     }
@@ -186,13 +186,4 @@ void plat_poll_input(Input *in) {
 
     for (unsigned i = 0; i < MAX_INPUT_BYTES && UART5_LireOctet(&byte); i++)
         input_byte(in, byte, now);
-
-    for (int player = 0; player < 2; player++) {
-        for (int btn = BTN_UP; btn <= BTN_RIGHT; btn++) {
-            if (direction_active[player][btn] &&
-                now - last_direction[player][btn] >= DIRECTION_HOLD_MS)
-                direction_active[player][btn] = 0;
-            in->held[player][btn] |= direction_active[player][btn];
-        }
-    }
 }

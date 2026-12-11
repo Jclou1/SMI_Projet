@@ -55,7 +55,7 @@ static uint8_t discovery_inflight;
 static uint16_t discovery_length;
 static uint32_t last_beacon, discovery_started, quiet_since, lobby_seen,
     retry_after;
-static uint32_t rx_frames, beacon_frames, shifted_frames, valid_frames;
+
 static uint8_t remote_flags;
 static uint32_t remote_seen;
 static multiplayer_net_state state;
@@ -231,17 +231,13 @@ static void discovery_poll(uint32_t now)
     discovery_length = 0;
     setSn_CR(DISCOVERY_SOCKET, Sn_CR_RECV);
     if (length >= BEACON_DATA_SIZE) {
-        rx_frames++;
         memcpy(frame, discovery_frame, BEACON_DATA_SIZE);
-        if (frame[12] == 0x88 && frame[13] == 0xb5) beacon_frames++;
-        if (frame[14] == 0x88 && frame[15] == 0xb5) shifted_frames++;
         if (memcmp(frame, broadcast_mac, sizeof(broadcast_mac)) == 0 &&
             frame[12] == 0x88 && frame[13] == 0xb5 &&
             memcmp(frame + 14, beacon_magic, sizeof(beacon_magic)) == 0 &&
             memcmp(frame + 18, uid, sizeof(uid)) != 0 &&
             usable_ip(frame + 30)) {
             uint8_t peer_flags = frame[34];
-            valid_frames++;
             if (memcmp(frame + 30, local_ip, sizeof(local_ip)) == 0) {
                 drop_streams();
                 if (memcmp(uid, frame + 18, sizeof(uid)) > 0) readdress_pending = 1;
@@ -466,7 +462,6 @@ int multiplayer_net_init(void)
     drop_streams();
     readdress_pending = 0;
     discovery_inflight = 0;
-    rx_frames = 0;
     last_beacon = 0u - DISCOVERY_INTERVAL;
     address_ready = 0;
     dhcp_fallback = 0;
@@ -689,13 +684,4 @@ int multiplayer_net_client_receive(void *data, uint16_t capacity)
     client_stream.rx_count = 0;
     client_stream.rx_header_count = 0;
     return length;
-}
-
-void multiplayer_net_stats(uint32_t *rx, uint32_t *beacons, uint32_t *shifted,
-                           uint32_t *valid)
-{
-    if (rx) *rx = rx_frames;
-    if (beacons) *beacons = beacon_frames;
-    if (shifted) *shifted = shifted_frames;
-    if (valid) *valid = valid_frames;
 }

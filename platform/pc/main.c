@@ -3,7 +3,7 @@
  * The portable game loop (platform/app.c) drives everything else.
  *
  * Controls: P1 WASD + E/B, P2 arrows + Space,
- * Enter starts, B exits to menu, Esc quits.
+ * Enter starts, B exits to menu.
  */
 #include <SDL.h>
 #include <stdlib.h>
@@ -80,8 +80,6 @@ static void poll_events(void) {
         case SDL_KEYDOWN:
             if (ev.key.repeat)
                 break;
-            if (ev.key.keysym.sym == SDLK_ESCAPE)
-                quit_requested = 1;
             set_key(ev.key.keysym.sym, 1);
             break;
         case SDL_KEYUP:

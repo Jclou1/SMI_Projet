@@ -80,6 +80,8 @@ static void draw_hud(Framebuffer *fb) {
 static void draw_footer(Framebuffer *fb) {
     fb_rect(fb, 0, fb->h - FOOTER_H, fb->w, FOOTER_H, C_HUD_BG);
     fb_hline(fb, 0, fb->h - FOOTER_H, fb->w, C_HARD_DARK);
+    text_centered(fb, fb->h - FOOTER_H + (FOOTER_H - FONT_H) / 2, "B : QUIT",
+                  C_TEXT_DIM, 1);
 }
 
 static void draw_tiles(Framebuffer *fb, int oy) {
@@ -158,7 +160,7 @@ static void draw_end_screen(Framebuffer *fb, int oy) {
                              : "DRAW";
     text_centered(fb, by + 14, result, C_TEXT, 2);
     if ((g->anim_ticks >> 4) & 1)
-        text_centered(fb, by + 40, "PRESS ENTER", C_FLAME, 1);
+        text_centered(fb, by + 40, "PRESS ENTER OR B", C_FLAME, 1);
 }
 
 static void draw_menu(Framebuffer *fb) {
@@ -178,7 +180,6 @@ static void draw_menu(Framebuffer *fb) {
     text_centered(fb, 208, "W/S : SELECT   ENTER : START", C_TEXT_DIM, 1);
     text_centered(fb, 232, "P1 WASD : MOVE   E : BOMB", C_TEXT_DIM, 1);
     text_centered(fb, 244, "P2 ARROWS : MOVE   SPACE : BOMB", C_TEXT_DIM, 1);
-    text_centered(fb, 268, "ESC : QUIT", C_TEXT_DIM, 1);
 }
 
 static void draw_net_screen(Framebuffer *fb) {

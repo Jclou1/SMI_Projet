@@ -273,7 +273,7 @@ void game_update(const Input *in) {
         break;
     case ST_LOSE:
     case ST_RESULT:
-        if (in->pressed[0][BTN_START])
+        if (in->pressed[0][BTN_START] || in->pressed[0][BTN_B])
             g.state = ST_MENU;
         break;
     case ST_NET_WAIT:

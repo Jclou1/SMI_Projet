@@ -55,21 +55,6 @@ static uint32_t get32(const uint8_t *p) {
            ((uint32_t)p[2] << 8) | p[3];
 }
 
-static void game_net_append(char *line, int *pos, const char *label, uint32_t value) {
-    char digits[10];
-    int n = 0;
-    while (*label && *pos < 40) line[(*pos)++] = *label++;
-    if (!value) {
-        if (*pos < 40) line[(*pos)++] = '0';
-        return;
-    }
-    while (value && n < 10) {
-        digits[n++] = (char)('0' + value % 10);
-        value /= 10;
-    }
-    while (n && *pos < 40) line[(*pos)++] = digits[--n];
-}
-
 static void reset_session(void) {
     memset(slots, 0, sizeof slots);
     session = 0;
@@ -123,7 +108,7 @@ static void host_note(void) {
 static void client_note(int index) {
     char line[17];
     memcpy(line, "YOU ARE PLAYER ", 15);
-    line[15] = (char)('0' + index);
+    line[15] = (char)('0' + index + 1);
     line[16] = '\0';
     game_net_note(line);
 }
@@ -152,14 +137,10 @@ static void client_reject(uint32_t now) {
 }
 
 static void scan_note(multiplayer_net_state net_state) {
-    char line[41];
-    int pos = 0;
     static const char *const base[] = {"SCANNING", "CONNECTING", "LINKED"};
     const char *text = net_state == MULTIPLAYER_NET_CONNECTED ? base[2]
                        : net_state == MULTIPLAYER_NET_CONNECTING ? base[1]
                                                                   : base[0];
-    uint32_t rx, beacons, shifted, valid;
-
     if (multiplayer_net_remote_lobby() == MULTIPLAYER_NET_LOBBY_INGAME) {
         game_net_note("GAME IN PROGRESS");
         return;
@@ -168,14 +149,7 @@ static void scan_note(multiplayer_net_state net_state) {
         game_net_note("LOBBY FULL");
         return;
     }
-    while (*text) line[pos++] = *text++;
-    multiplayer_net_stats(&rx, &beacons, &shifted, &valid);
-    game_net_append(line, &pos, " R", rx);
-    game_net_append(line, &pos, " B", beacons);
-    game_net_append(line, &pos, " D", shifted);
-    game_net_append(line, &pos, " V", valid);
-    line[pos] = '\0';
-    game_net_note(line);
+    game_net_note(text);
 }
 
 static void send_host_status(int i, uint32_t now) {
@@ -342,7 +316,11 @@ static void send_snapshots(void) {
         if (slots[i].snap_done < next) return;
     }
     tx_offset = (uint16_t)(next == sizeof(Game) ? 0 : next);
-    if (tx_offset == 0) blob_fresh = 0;
+    if (tx_offset == 0) {
+        blob_fresh = 0;
+        for (int i = 0; i < HOST_SLOTS; i++)
+            slots[i].snap_done = 0;
+    }
 }
 
 void multiplayer_init(void) {
@@ -375,6 +353,12 @@ int multiplayer_update(Input *input, uint32_t now) {
         if (input->pressed[0][BTN_B]) {
             go_idle();
             break;
+        }
+        while (connected &&
+               (length = multiplayer_net_client_receive(packet, sizeof packet)) > 0) {
+            if (packet[0] == MSG_STATUS && length == 11 && packet[8] == 1 &&
+                (((unsigned)packet[9] << 8) | packet[10]) == sizeof(Game))
+                client_receive(packet, length, now);
         }
         break;
 
@@ -449,6 +433,9 @@ int multiplayer_update(Input *input, uint32_t now) {
                 go_idle();
                 break;
             }
+        } else if (phase == CLIENT_GAME && input->pressed[0][BTN_B]) {
+            go_idle();
+            break;
         } else if (phase == CLIENT_GAME && have_snapshot &&
                    game_state()->state == ST_RESULT &&
                    input->pressed[0][BTN_START]) {
@@ -481,6 +468,7 @@ int multiplayer_update(Input *input, uint32_t now) {
         break;
     }
 
+    if (phase == IDLE) return 0;
     if (phase != HOST_GAME) return 1;
 
     send_snapshots();

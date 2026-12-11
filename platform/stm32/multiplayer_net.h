@@ -61,7 +61,4 @@ int multiplayer_net_client_send(const void *data, uint16_t length);
 int multiplayer_net_client_send_pending(void);
 int multiplayer_net_client_receive(void *data, uint16_t capacity);
 
-void multiplayer_net_stats(uint32_t *rx, uint32_t *beacons, uint32_t *shifted,
-                           uint32_t *valid);
-
 #endif
