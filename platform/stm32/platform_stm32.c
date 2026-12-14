@@ -27,9 +27,18 @@ static uint32_t last_direction[2][4];
 static uint8_t direction_active[2][4];
 static uint8_t escape_state;
 static uint32_t escape_started;
+/* Etat d'entree partage entre NumpadTask, GuitarTask (producteurs) et
+ * GameTask (consommateur) : protege par input_mutex, pas par une section
+ * critique, afin de synchroniser deux taches differentes (ou plus). */
 static uint32_t numpad_pressed;
 static uint32_t guitar_pressed;
 static uint32_t guitar_held;
+
+static osMutexId_t input_mutex;
+static const osMutexAttr_t input_mutex_attr = {
+    .name = "InputMutex",
+    .attr_bits = osMutexPrioInherit,
+};
 
 static void numpad_input(char key) {
     Btn btn;
@@ -43,9 +52,11 @@ static void numpad_input(char key) {
     case '#': btn = BTN_START; break;
     default: return;
     }
-    taskENTER_CRITICAL();
-    numpad_pressed |= 1u << btn;
-    taskEXIT_CRITICAL();
+    if (osMutexAcquire(input_mutex, osWaitForever) == osOK)
+    {
+        numpad_pressed |= 1u << btn;
+        osMutexRelease(input_mutex);
+    }
 }
 
 static void guitar_input(GuitarEventType_t event, uint8_t frets,
@@ -66,13 +77,18 @@ static void guitar_input(GuitarEventType_t event, uint8_t frets,
         if (strum == GUITAR_STRUM_DOWN) pressed |= 1u << BTN_DOWN;
     }
 
-    taskENTER_CRITICAL();
-    guitar_pressed |= pressed;
-    guitar_held = held;
-    taskEXIT_CRITICAL();
+    if (osMutexAcquire(input_mutex, osWaitForever) == osOK)
+    {
+        guitar_pressed |= pressed;
+        guitar_held = held;
+        osMutexRelease(input_mutex);
+    }
 }
 
 void STM32_InputInit(void) {
+    input_mutex = osMutexNew(&input_mutex_attr);
+    if (input_mutex == NULL)
+        Error_Handler();
     Numpad_SetGameCallback(numpad_input);
     Guitar_SetGameCallback(guitar_input);
 }
@@ -164,20 +180,22 @@ static void input_byte(Input *in, uint8_t byte, uint32_t now) {
 
 void plat_poll_input(Input *in) {
     uint32_t now = plat_now_ms();
-    uint32_t pressed, held;
+    uint32_t pressed = 0, held = 0;
     uint8_t byte;
     memset(in, 0, sizeof *in);
 
-    taskENTER_CRITICAL();
-    if (!hUsbHostHS.device.is_connected) {
+    if (osMutexAcquire(input_mutex, osWaitForever) == osOK)
+    {
+        if (!hUsbHostHS.device.is_connected) {
+            guitar_pressed = 0;
+            guitar_held = 0;
+        }
+        pressed = numpad_pressed | guitar_pressed;
+        held = guitar_held;
+        numpad_pressed = 0;
         guitar_pressed = 0;
-        guitar_held = 0;
+        osMutexRelease(input_mutex);
     }
-    pressed = numpad_pressed | guitar_pressed;
-    held = guitar_held;
-    numpad_pressed = 0;
-    guitar_pressed = 0;
-    taskEXIT_CRITICAL();
 
     for (int btn = 0; btn < BTN_COUNT; btn++) {
         in->pressed[0][btn] = (pressed >> btn) & 1u;
